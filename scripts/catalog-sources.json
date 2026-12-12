@@ -1,0 +1,13 @@
+{
+  "note": "Channels in the Dawateislami family that publish for kids. channelId feeds https://www.youtube.com/feeds/videos.xml?channel_id=… (newest 15). Add a channel here, then run: node scripts/sync-catalog.mjs --write",
+  "channels": [
+    {"name": "Kids Madani Channel", "channelId": "UCsNSt0fxMniSH9XHaNneZfw", "category": "Kids Madani Channel", "language": "Urdu", "exclude": "Maulana Ilyas Qadri"},
+    {"name": "Kids Land", "channelId": "UCZMKZS3L9GfhcFkMyBRoVFg", "category": "Kids Land", "language": "Urdu", "exclude": "\\bKL\\b"},
+    {"name": "Kids Land English", "channelId": "UC-eRaPbjhgp7cgzpmYmyVbg", "category": "Kids Land English", "language": "English"},
+    {"name": "Kids Land Arabic", "channelId": "UCTnqNDQwBOj9DCXJIG6hQ0A", "category": "Kids Land Arabic · أرض الأطفال", "language": "Arabic"},
+    {"name": "Dawateislami Kids", "channelId": "UCEKCpU_TmfE0mG7gllbNctQ", "category": "Dawateislami Kids", "language": "auto", "include": "cartoon|كرتون|omar|عمر|kids|أطفال|نشيد|أنشودة"},
+    {"name": "Hamza Cartoon World", "channelId": "UC__Po6F_57zFUskbgDcnHpQ", "category": "Hamza Cartoon World", "language": "Urdu"},
+    {"name": "Happy Planet", "channelId": "UC0udYUbFAGYBhW4fQDJOSNA", "category": "Happy Planet", "language": "Urdu"}
+  ],
+  "alwaysExclude": "muzakarah|bayan|#|shorts|reels|karbala|\\blive\\b|ijtima|podcast|election|cancer|grave|qabar|jahannam|blogger|بلوجر"
+}

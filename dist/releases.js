@@ -31,8 +31,9 @@ const Releases = (() => {
     const web = card('Web app', running(log).web, window.STRAND_BUILD ? 'Build ' + window.STRAND_BUILD.slice(0, 7) : 'Local build');
     const latest = log.android[0].version, app = installedApp();
     if (!app) {
-      if (AppInstall.android) return web + card('Android app', latest, 'Latest release', '<button class="primary" id="getApp">Get the app</button>');
-      if (AppInstall.apple) return web + card('Android app', latest, 'For Android phones, tablets and TVs. On iPhone and iPad, keep using this website.');
+      if (AppInstall.standalone()) return web;
+      if (AppInstall.android) return web + card('Install the app', 'One tap', 'Adds Strand TV to your home screen. No download or security settings.', '<button class="primary" id="getApp">Install app</button>');
+      if (AppInstall.apple) return web + card('Install the app', 'Add to Home Screen', 'Works like an app on iPhone and iPad. No download needed.', '<button class="primary" id="getApp">Show me how</button>');
       return web + card('Android app', latest, 'Latest release', '<a class="button" href="./strand-tv.apk" download>Download for Android TV</a>');
     }
     const outdated = !app.name || isNewer(latest, app.name);

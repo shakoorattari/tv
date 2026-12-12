@@ -1,4 +1,4 @@
-// Validates dist/kids-catalog.js. Offline by default; pass --online to also re-check every video against YouTube oEmbed
+// Validates dist/kids-catalog.js. Offline by default; pass --online to also re-check every video (YouTube oEmbed, or a ranged request for direct mp4 files)
 // (run it before releases, since videos get removed or made private): node scripts/check-catalog.mjs [--online]
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -15,7 +15,8 @@ for (const [i, v] of catalog.entries()) {
   if (ids.has(v.id)) errors.push(`${at}: duplicate id`);
   if (urls.has(v.url)) errors.push(`${at}: duplicate url`);
   ids.add(v.id); urls.add(v.url);
-  if (!/^https:\/\/www\.youtube\.com\/(watch\?v=[\w-]{11}|playlist\?list=[\w-]+)$/.test(v.url ?? '')) errors.push(`${at}: url must be a youtube watch or playlist link`);
+  const direct = /^https:\/\/data\d*\.dawateislami\.net\/download\/[\w\/.-]+\.mp4$/.test(v.url ?? '');
+  if (!direct && !/^https:\/\/www\.youtube\.com\/(watch\?v=[\w-]{11}|playlist\?list=[\w-]+)$/.test(v.url ?? '')) errors.push(`${at}: url must be a youtube watch or playlist link, or a dawateislami.net mp4`);
   if (/watch\?v=/.test(v.url ?? '') && v.url.slice(-11) !== v.id) errors.push(`${at}: id does not match the video in its url`);
   if (!['youtube', 'aurora', 'coast', 'bloom'].includes(v.art)) errors.push(`${at}: unknown art "${v.art}"`);
   if ((v.title ?? '').length > 80) errors.push(`${at}: title is longer than 80 characters`);
@@ -27,13 +28,15 @@ for (const v of catalog.filter(v => /^(Urdu|English|Arabic) · /.test(v.descript
 }
 
 if (process.argv.includes('--online')) {
-  const watch = catalog.filter(v => /watch\?v=/.test(v.url));
+  const watch = catalog.filter(v => /watch\?v=|\.mp4$/.test(v.url));
   let next = 0;
   await Promise.all(Array.from({length: 8}, async () => {
     while (next < watch.length) {
       const v = watch[next++];
       try {
-        const res = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(v.url), {signal: AbortSignal.timeout(20000)});
+        const res = v.url.endsWith('.mp4')
+          ? await fetch(v.url, {headers: {Range: 'bytes=0-99'}, signal: AbortSignal.timeout(20000)})
+          : await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(v.url), {signal: AbortSignal.timeout(20000)});
         if (!res.ok) errors.push(`${v.id}: YouTube answered ${res.status} (${v.title})`);
       } catch (err) { errors.push(`${v.id}: could not reach YouTube (${err.message})`); }
     }
