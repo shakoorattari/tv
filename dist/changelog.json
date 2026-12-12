@@ -1,6 +1,13 @@
 {
   "web": [
     {
+      "version": "1.14.1",
+      "date": "2026-12-12",
+      "changes": [
+        "The Offline page no longer offers videos that can't be saved, so Save always works. Hamd, Naat and Salam clips still play online, and the download message now explains why some titles stream only."
+      ]
+    },
+    {
       "version": "1.14.0",
       "date": "2026-12-12",
       "changes": [

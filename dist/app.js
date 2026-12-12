@@ -177,9 +177,14 @@ function play(id,origin,downloads=false){
 function downloadDetails({id,title,url,category,art,description}) {
  return {id,title,url,category,art,description};
 }
+// These hosts stream fine but send no CORS headers, so a browser can't copy their files for offline use.
+const streamOnlyHosts=new Set(['data2.dawateislami.net']);
+function canSaveOffline(url){
+ try{return !streamOnlyHosts.has(new URL(url).hostname)}catch{return false}
+}
 function availableOffline(){
  const saved=new Set(offline.videos.map(video=>video.url));
- return library.videos.filter(video=>source(video.url).media&&!saved.has(video.url));
+ return library.videos.filter(video=>source(video.url).media&&canSaveOffline(video.url)&&!saved.has(video.url));
 }
 function rememberThumbnail(video){
  const thumbnail=coverId(video);
@@ -284,7 +289,7 @@ function offlinePage(){
  const previous=focus.closest('[data-offline-row]')?.dataset.offlineRow;
  const lists=[
   ['#offline-saved',videos,'No saved videos yet. Save a title below to watch it offline.'],
-  ['#offline-available',available,videos.length?'No other compatible videos in this library.':'This library has no direct MP4 or WebM videos to save.'],
+  ['#offline-available',available,videos.length?'No other compatible videos in this library.':'No videos here can be saved offline. Nasheeds and YouTube titles stream only, because their websites do not allow downloads.'],
  ];
  for(const [selector,entries,empty] of lists){
   const section=$(selector);
@@ -361,7 +366,7 @@ async function offlineAction(action='list',value,quiet=false){
  }catch(err){
   if(viewer===owner()&&!quiet){
    offlineError=action==='save'&&err.message==='Failed to fetch'?
-    'Couldn’t download this video. Check your connection or try another video.':err.message;
+    'Couldn’t download this video. Its website may not allow saving for offline use. Check your connection or try another video.':err.message;
    if(!changing)offlineSettingsStatus=false;
    offlineMessage='';
   }
