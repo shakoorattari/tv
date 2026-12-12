@@ -1,6 +1,16 @@
 {
   "web": [
     {
+      "version": "1.13.0",
+      "date": "2026-12-12",
+      "changes": [
+        "The Discover page opens with a rotating Spotlight of videos from every shelf, with swipe, arrows, a progress bar and floating stars.",
+        "A friendly Assalamu Alaikum welcome screen greets kids when the app opens, and choosing a video sends up a burst of sparkles.",
+        "Install Strand TV straight from the browser: one tap on Android, and a short Add to Home Screen guide on iPhone and iPad. No APK or security settings needed.",
+        "More than 700 videos, including new shelves for Hamza AI Cartoons, Poems & Nasheeds, Duas, Eid specials, and Hamd, Naat and Salam videos from the Dawateislami media library."
+      ]
+    },
+    {
       "version": "1.12.0",
       "date": "2026-12-12",
       "changes": [

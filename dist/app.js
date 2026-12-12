@@ -138,12 +138,13 @@ function render(){
  const emptyMessage=pendingChannels.some(channel=>ChannelFeeds.status(channel)==='loading')?'Loading channel uploads…':
   pendingChannels.some(channel=>ChannelFeeds.status(channel)==='error')?'Couldn’t load channel uploads. Strand TV will retry.':
   pendingChannels.length&&!navigator.onLine?'Connect to the internet to load channel uploads.':'No videos in this collection yet.';
- main.innerHTML=(page==='home'&&first?'<section class="hero" style="background-image:url('+cover(first)+')"><div><div class="eyebrow">◆ &nbsp; Featured film</div><h1>'+esc(first.title)+'</h1><p>'+esc(first.description)+'</p><button class="primary" data-play="'+esc(first.id)+'">▶ &nbsp; Watch now</button></div></section>':'<div class="page"><div class="eyebrow">Strand TV</div><h1>Video library</h1></div>')+
+ main.innerHTML=(page==='home'&&first?Spotlight.html(titles,{esc,cover}):'<div class="page"><div class="eyebrow">Strand TV</div><h1>Video library</h1></div>')+
  ([cloudError,inPersonal()?personalError:''].filter(Boolean).map(error=>'<p class="err">'+esc(error)+'</p>').join(''))+
  '<div class="bar"><h2>'+ (page==='home'?'Explore the collection':'Browse by category')+'</h2><span>'+browseResults.length+' titles</span></div><div class="filters">'+['',...catalog.categories].map(c=>'<button aria-pressed="'+(filter===c)+'" class="'+(filter===c?'active':'')+'" data-filter="'+esc(c)+'">'+esc(c||'All titles')+'</button>').join('')+
  '</div><div class="grid" id="browse-grid">'+browseResults.slice(0,browseLimit).map(browseCard).join('')+'</div>'+
  (browseResults.length?'<button id="browse-more" aria-controls="browse-grid"'+(browseLimit>=browseResults.length?' hidden':'')+'>Load more titles</button>':'<p class="empty" role="status">'+emptyMessage+'</p>');
  const more=$('#browse-more');
+ if(page==='home')Spotlight.mount(main);
  if(more&&!more.hidden)browseObserver?.observe(more);
  if(active){
   const target=active.id==='browse-more'?more:
@@ -353,9 +354,7 @@ async function offlineAction(action='list',value,quiet=false){
      const video=browseById.get(img.closest('[data-play]').dataset.play);
      if(video&&img.getAttribute('src')!==cover(video))img.src=cover(video);
     }
-    const hero=main.querySelector('.hero');
-    const featured=hero&&browseById.get(hero.querySelector('[data-play]').dataset.play);
-    if(featured)hero.style.backgroundImage='url('+cover(featured)+')';
+    Spotlight.refreshCovers(main,browseById,cover);
    }
    if(changing&&!quiet)offlineMessage=messages[action][1];
   }

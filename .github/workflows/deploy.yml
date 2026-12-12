@@ -39,6 +39,7 @@ jobs:
           mkdir -p _site
           cp dist/*.html dist/*.js dist/*.css dist/*.json _site/
           cp -R dist/art _site/art
+          cp -R dist/icons _site/icons
       - name: Check changelog and version bumps
         run: node scripts/check-changelog.mjs ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - name: Configure optional Firebase and YouTube services
