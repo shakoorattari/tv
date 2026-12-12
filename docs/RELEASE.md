@@ -20,6 +20,33 @@ flowchart LR
 3. After approval and merge, the push to main rebuilds, stages static assets and uploads the unsigned APK with the site as `release-inputs`. The deploy job signs the APK and runs `apksigner verify` before publishing the Pages artifact.
 4. Open the production footer, follow the APK download, check the archive and verify its signer. Record the workflow run and test on a physical TV.
 
+## Staging: test before production
+
+Staging is a full second copy of the web app and the Android app, published beside production. Nothing in it can touch production data.
+
+```mermaid
+flowchart LR
+  Feature[Feature branch] -->|PR| Staging[staging branch]
+  Staging -->|push| Dispatch[staging.yml runs deploy.yml on main]
+  Dispatch --> Site[Site at /tv/staging/ and APK strand-tv-staging.apk]
+  Site --> Test[Test on phone, iPhone and TV]
+  Test -->|PR, owner approval| Main[main, production]
+```
+
+| | Production | Staging |
+|---|---|---|
+| Web | https://shakoorattari.com/tv/ | https://shakoorattari.com/tv/staging/ |
+| Android app | `com.shakoorattari.strandtv`, "Strand TV", `/tv/strand-tv.apk` | `com.shakoorattari.strandtv.staging`, "Strand TV Staging", `/tv/staging/strand-tv-staging.apk` |
+| iPhone and iPad | Add to Home Screen from /tv/ | Add to Home Screen from /tv/staging/ (amber "Strand Staging" icon name) |
+| Saved data | `strand.*` keys | `staging:strand.*` keys, a separate service worker scope, no Firebase, relay or API key |
+| Updates | production `version.json` | staging `version.json` only, so a staging app never installs the production APK |
+
+**Flow.** Create the `staging` branch from main once (`git push origin main:staging`). Open feature PRs against `staging` as well as, or instead of, main. Each push to `staging` runs [staging.yml](../.github/workflows/staging.yml), which dispatches the deploy workflow on main (GitHub Pages and the `github-pages` environment accept deploys from main only). That run builds production from main and staging from the `staging` branch into one site. When staging looks right, open a PR from `staging` to main for owner approval. Every production deploy also republishes the current staging build, so the two never overwrite each other.
+
+**Staging app.** `gradle -PstrandEnv=staging :app:assembleRelease` builds it locally. It is signed with the public, test-only `android/app/staging.keystore` (password `strandstaging`) so staging builds can update each other. It is not a trust anchor: never reuse it for production. Install the APK from the staging site's footer path or the workflow's `staging-site` artifact. It installs beside the production app; the `strandtv-staging://open` link opens it.
+
+**Limits.** A staging failure never blocks production (the `stage` job is best effort). The workflow files themselves are read from main, so a change to them is tested only after it merges. Staging shares the production domain, so keep secrets out of it.
+
 ## Versions and changelog
 
 The web app and the Android app have separate [semantic versions](https://semver.org/). Both live in [`dist/changelog.json`](../dist/changelog.json), newest release first. It is the only place to change them:

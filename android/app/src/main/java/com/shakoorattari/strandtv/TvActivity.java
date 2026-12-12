@@ -46,7 +46,7 @@ import java.util.Collections;
 
 public final class TvActivity extends Activity {
     private static final String ORIGIN = "https://shakoorattari.com";
-    private static final String HOME = ORIGIN + "/tv/";
+    private static final String HOME = ORIGIN + BuildConfig.APP_PATH;
     private FrameLayout screen;
     private WebView browser;
     private View fullscreen;
@@ -139,7 +139,7 @@ public final class TvActivity extends Activity {
         Uri page = Uri.parse(url);
         String path = page.getEncodedPath();
         return ORIGIN.equals(page.getScheme() + "://" + page.getEncodedAuthority())
-            && ("/tv/".equals(path) || "/tv/index.html".equals(path));
+            && (BuildConfig.APP_PATH.equals(path) || (BuildConfig.APP_PATH + "index.html").equals(path));
     }
 
     private void signInWithGoogle(String clientId, JavaScriptReplyProxy reply) {
@@ -222,7 +222,7 @@ public final class TvActivity extends Activity {
         if (!"https".equalsIgnoreCase(uri.getScheme())) return true;
         String path = uri.getPath();
         if ("shakoorattari.com".equalsIgnoreCase(uri.getHost()) && uri.getPort() == -1 &&
-            path != null && path.startsWith("/tv/") && !path.endsWith(".apk")) return false;
+            path != null && path.startsWith(BuildConfig.APP_PATH) && !path.endsWith(".apk")) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "No app on this TV can open this link.", Toast.LENGTH_LONG).show(); }
         return true;

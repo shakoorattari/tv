@@ -3,6 +3,7 @@
 //                     node scripts/sync-catalog.mjs --write  (verifies each video on YouTube, then appends it)
 import {readFileSync, writeFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {ArabicText} from './arabic.mjs';
 
 const catalogPath = new URL('../dist/kids-catalog.js', import.meta.url);
 const sources = JSON.parse(readFileSync(new URL('./catalog-sources.json', import.meta.url), 'utf8'));
@@ -34,7 +35,8 @@ for (const channel of sources.channels) {
     if (channel.include && !new RegExp(channel.include, 'iu').test(full)) continue;
     const language = channel.language === 'auto' ? (/[؀-ۿ]/.test(full) ? 'Arabic' : 'English') : channel.language;
     const {title, series} = tidy(full);
-    added.push({id, title, description: [language, channel.name, series].filter(Boolean).join(' · '), category: channel.category, art: 'youtube', url: 'https://www.youtube.com/watch?v=' + id});
+    // Quranic words and phrases go in Arabic script, never romanised (see dist/arabic.js).
+    added.push({id, title: ArabicText.fix(title), description: ArabicText.fix([language, channel.name, series].filter(Boolean).join(' · ')), category: channel.category, art: 'youtube', url: 'https://www.youtube.com/watch?v=' + id});
     known.add(id);
   }
 }

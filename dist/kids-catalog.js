@@ -38,7 +38,7 @@ const kidsCatalog = [
   },
   {
     "id": "dc3rWjIKMv4",
-    "title": "Iman e Mujmal",
+    "title": "إيمان مجمل",
     "description": "An Arabic recitation for children to learn and repeat.",
     "category": "Kids Madani Channel",
     "art": "youtube",
@@ -54,7 +54,7 @@ const kidsCatalog = [
   },
   {
     "id": "7fyAtfGytGk",
-    "title": "ALLAH Ho ALLAH Ho Lori",
+    "title": "الله Ho الله Ho Lori",
     "description": "Urdu · Kids Madani Channel · Kids 3D Cartoon",
     "category": "Kids Madani Channel",
     "art": "youtube",
@@ -78,7 +78,7 @@ const kidsCatalog = [
   },
   {
     "id": "eNbJaFFzD3w",
-    "title": "La Ilaha Illah Ho  ( Cartoon version)",
+    "title": "لا إله إلا الله Ho  ( Cartoon version)",
     "description": "Urdu · Kids Madani Channel · Morning Poem for Kids",
     "category": "Kids Madani Channel",
     "art": "youtube",
@@ -118,8 +118,8 @@ const kidsCatalog = [
   },
   {
     "id": "jSoEVLNeHw0",
-    "title": "Pehla Kalma Tayyab",
-    "description": "Urdu · Kids Madani Channel · Pehla Kalma for Kids",
+    "title": "الكلمة الطيبة",
+    "description": "Urdu · Kids Madani Channel · الكلمة الأولى for Kids",
     "category": "Kids Madani Channel",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=jSoEVLNeHw0"
@@ -206,8 +206,8 @@ const kidsCatalog = [
   },
   {
     "id": "LkyXi8rn-e4",
-    "title": "Life of Muhammad Episode 310",
-    "description": "Urdu · Kids Madani Channel · Hazrat Muhammad Ki Zindagi",
+    "title": "Life of محمد Episode 310",
+    "description": "Urdu · Kids Madani Channel · Hazrat محمد Ki Zindagi",
     "category": "Kids Madani Channel",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=LkyXi8rn-e4"
@@ -230,8 +230,8 @@ const kidsCatalog = [
   },
   {
     "id": "SlaYI4KSpdE",
-    "title": "Life of Muhammad Episode 311",
-    "description": "Urdu · Kids Madani Channel · Hazrat Muhammad Ki Zindagi",
+    "title": "Life of محمد Episode 311",
+    "description": "Urdu · Kids Madani Channel · Hazrat محمد Ki Zindagi",
     "category": "Kids Madani Channel",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=SlaYI4KSpdE"
@@ -311,7 +311,7 @@ const kidsCatalog = [
   {
     "id": "05XA1oyguZ0",
     "title": "Pani Sabki Zaroorat Hai",
-    "description": "Urdu · Kids Madani Channel · Pani ALLAH Pak Ki Naimat",
+    "description": "Urdu · Kids Madani Channel · Pani الله Pak Ki Naimat",
     "category": "Kids Madani Channel",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=05XA1oyguZ0"
@@ -1302,8 +1302,8 @@ const kidsCatalog = [
   },
   {
     "id": "yksoHwaUPAk",
-    "title": "Iman E Mufassal",
-    "description": "Urdu · Kids Madani Channel · Learn And Memorize Iman E Mufassal",
+    "title": "إيمان مفصل",
+    "description": "Urdu · Kids Madani Channel · Learn And Memorize إيمان مفصل",
     "category": "Hamza AI Cartoons",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=yksoHwaUPAk"
@@ -1326,7 +1326,7 @@ const kidsCatalog = [
   },
   {
     "id": "z09v2Q63kDI",
-    "title": "Hamza Explained Paigham e Quran",
+    "title": "Hamza Explained Paigham e القرآن",
     "description": "Urdu · Kids Madani Channel · Huzoor Ka Zikr Buland Kar Diya",
     "category": "Hamza AI Cartoons",
     "art": "youtube",
@@ -1350,7 +1350,7 @@ const kidsCatalog = [
   },
   {
     "id": "lB2jlOI8VW8",
-    "title": "Hamza Explained Paigham e Quran",
+    "title": "Hamza Explained Paigham e القرآن",
     "description": "Urdu · Kids Madani Channel · Huzoor Ki Riza",
     "category": "Hamza AI Cartoons",
     "art": "youtube",
@@ -1463,7 +1463,7 @@ const kidsCatalog = [
   {
     "id": "ByuArIPXjlM",
     "title": "Noor Wali Kitab Episode 303",
-    "description": "Urdu · Kids Madani Channel · Noor-e-Quran",
+    "description": "Urdu · Kids Madani Channel · Noor-e-القرآن",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=ByuArIPXjlM"
@@ -1471,15 +1471,15 @@ const kidsCatalog = [
   {
     "id": "DaCYL_DhrSI",
     "title": "Noor Wali Kitab Episode 302",
-    "description": "Urdu · Kids Madani Channel · Noor-e-Quran",
+    "description": "Urdu · Kids Madani Channel · Noor-e-القرآن",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=DaCYL_DhrSI"
   },
   {
     "id": "xQ16dSMeOlc",
-    "title": "Aao Seekhein Quran Episode 601",
-    "description": "Urdu · Kids Madani Channel · Learn Quran for Kids",
+    "title": "Aao Seekhein القرآن Episode 601",
+    "description": "Urdu · Kids Madani Channel · Learn القرآن for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=xQ16dSMeOlc"
@@ -1487,79 +1487,79 @@ const kidsCatalog = [
   {
     "id": "mmCL9ULma_0",
     "title": "Noor Wali Kitab Episode 304",
-    "description": "Urdu · Kids Madani Channel · Noor-e-Quran",
+    "description": "Urdu · Kids Madani Channel · Noor-e-القرآن",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=mmCL9ULma_0"
   },
   {
     "id": "JNgTXM3x4Ws",
-    "title": "Quran Time Episode 308",
-    "description": "Urdu · Kids Madani Channel · Quran Suniye Aur Sunaiye",
+    "title": "القرآن Time Episode 308",
+    "description": "Urdu · Kids Madani Channel · القرآن Suniye Aur Sunaiye",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=JNgTXM3x4Ws"
   },
   {
     "id": "kUJGm6tkqN4",
-    "title": "Aao Seekhein Quran Episode 602",
-    "description": "Urdu · Kids Madani Channel · Learn Quran for Kids",
+    "title": "Aao Seekhein القرآن Episode 602",
+    "description": "Urdu · Kids Madani Channel · Learn القرآن for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=kUJGm6tkqN4"
   },
   {
     "id": "JAzKfdc4qKo",
-    "title": "Quran Time Episode 309",
-    "description": "Urdu · Kids Madani Channel · Quran Suniye Aur Sunaiye",
+    "title": "القرآن Time Episode 309",
+    "description": "Urdu · Kids Madani Channel · القرآن Suniye Aur Sunaiye",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=JAzKfdc4qKo"
   },
   {
     "id": "I0Eazj25aRU",
-    "title": "Aao Seekhein Quran Episode 603",
-    "description": "Urdu · Kids Madani Channel · Learn Quran for Kids",
+    "title": "Aao Seekhein القرآن Episode 603",
+    "description": "Urdu · Kids Madani Channel · Learn القرآن for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=I0Eazj25aRU"
   },
   {
     "id": "YOp1zaDmI3s",
-    "title": "Chata Kalma Radde Kufr",
-    "description": "Urdu · Kids Madani Channel · Chata Kalma For Kids",
+    "title": "كلمة رد الكفر",
+    "description": "Urdu · Kids Madani Channel · الكلمة السادسة For Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=YOp1zaDmI3s"
   },
   {
     "id": "2WrQw-L53fU",
-    "title": "Panchwa Kalma Astaghfar",
-    "description": "Urdu · Kids Madani Channel · Panchwa Kalma For Kids",
+    "title": "كلمة الاستغفار",
+    "description": "Urdu · Kids Madani Channel · الكلمة الخامسة For Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=2WrQw-L53fU"
   },
   {
     "id": "d05LzqfnpmY",
-    "title": "Chotha Kalma Tauheed",
-    "description": "Urdu · Kids Madani Channel · Chotha Kalma for Kids",
+    "title": "كلمة التوحيد",
+    "description": "Urdu · Kids Madani Channel · الكلمة الرابعة for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=d05LzqfnpmY"
   },
   {
     "id": "5ivzNZRs5IM",
-    "title": "Teesra Kalma Tamjeed",
-    "description": "Urdu · Kids Madani Channel · Teesra Kalma for Kids",
+    "title": "كلمة التمجيد",
+    "description": "Urdu · Kids Madani Channel · الكلمة الثالثة for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=5ivzNZRs5IM"
   },
   {
     "id": "54JnsbHQPbM",
-    "title": "Dosra Kalma Shahadat",
-    "description": "Urdu · Kids Madani Channel · Dosra Kalma for Kids",
+    "title": "كلمة الشهادة",
+    "description": "Urdu · Kids Madani Channel · الكلمة الثانية for Kids",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=54JnsbHQPbM"
@@ -1670,15 +1670,15 @@ const kidsCatalog = [
   },
   {
     "id": "B6mAxWQvFFo",
-    "title": "Quran For Kids - Ep 29",
-    "description": "Urdu · Kids Land · Allah Tala Se Dua",
+    "title": "القرآن For Kids - Ep 29",
+    "description": "Urdu · Kids Land · الله Tala Se Dua",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=B6mAxWQvFFo"
   },
   {
     "id": "-vVOVqjhQCw",
-    "title": "Quran For Kids - Ep 28",
+    "title": "القرآن For Kids - Ep 28",
     "description": "Urdu · Kids Land · Hamien Rehnumai Chaiye Hai",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1686,7 +1686,7 @@ const kidsCatalog = [
   },
   {
     "id": "Jutbls3LGD0",
-    "title": "Quran For Kids - Ep 27",
+    "title": "القرآن For Kids - Ep 27",
     "description": "Urdu · Kids Land · Pyaray Nabi ﷺ   Meharbaan Hai",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1694,7 +1694,7 @@ const kidsCatalog = [
   },
   {
     "id": "yGP5DOCGGps",
-    "title": "Quran For Kids - Ep 26",
+    "title": "القرآن For Kids - Ep 26",
     "description": "Urdu · Kids Land · Jhootay Ilzam Lagana",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1702,7 +1702,7 @@ const kidsCatalog = [
   },
   {
     "id": "p3fU4b0_bhI",
-    "title": "Quran For Kids - Ep 25",
+    "title": "القرآن For Kids - Ep 25",
     "description": "Urdu · Kids Land · Achay Karam Karein",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1710,7 +1710,7 @@ const kidsCatalog = [
   },
   {
     "id": "tOSOHcuKgoo",
-    "title": "Quran For Kids - Ep 24",
+    "title": "القرآن For Kids - Ep 24",
     "description": "Urdu · Kids Land · Hazrat Issa عَلَيْهِ ٱلسَّلَامُ Ka Waqia",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1718,7 +1718,7 @@ const kidsCatalog = [
   },
   {
     "id": "wQrhwDWf9BY",
-    "title": "Quran For Kids - Ep 23",
+    "title": "القرآن For Kids - Ep 23",
     "description": "Urdu · Kids Land · Hazrat Ayub عَلَيْهِ ٱلسَّلَامُ Ki Dua",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1726,7 +1726,7 @@ const kidsCatalog = [
   },
   {
     "id": "kvA6KidZq9c",
-    "title": "Quran For Kids - Ep 22",
+    "title": "القرآن For Kids - Ep 22",
     "description": "Urdu · Kids Land · Taboot e Sakina kya hai ?",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1734,15 +1734,15 @@ const kidsCatalog = [
   },
   {
     "id": "ds8gCQFJELE",
-    "title": "Quran For Kids - Ep 21",
-    "description": "Urdu · Kids Land · Quran Pak Mein Tabdeeli Nae Hosakti",
+    "title": "القرآن For Kids - Ep 21",
+    "description": "Urdu · Kids Land · القرآن Pak Mein Tabdeeli Nae Hosakti",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=ds8gCQFJELE"
   },
   {
     "id": "nl7mHFezwIQ",
-    "title": "Quran For Kids - Ep 20",
+    "title": "القرآن For Kids - Ep 20",
     "description": "Urdu · Kids Land · Durood O Salam Bhejain",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1750,15 +1750,15 @@ const kidsCatalog = [
   },
   {
     "id": "YptAS7YlzsI",
-    "title": "Quran For Kids - Ep 19",
-    "description": "Urdu · Kids Land · Quran Pak Kay Adab",
+    "title": "القرآن For Kids - Ep 19",
+    "description": "Urdu · Kids Land · القرآن Pak Kay Adab",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=YptAS7YlzsI"
   },
   {
     "id": "Lvr7LangOgE",
-    "title": "Quran For Kids - Ep 18",
+    "title": "القرآن For Kids - Ep 18",
     "description": "Urdu · Kids Land · Tana na Do",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1766,7 +1766,7 @@ const kidsCatalog = [
   },
   {
     "id": "1WJ7uq9jyJo",
-    "title": "Quran For Kids - Ep 16",
+    "title": "القرآن For Kids - Ep 16",
     "description": "Urdu · Kids Land · 4 Parinday Zinda Hogaye",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1774,7 +1774,7 @@ const kidsCatalog = [
   },
   {
     "id": "fiipWFn5e_Q",
-    "title": "Quran For Kids - Ep 15",
+    "title": "القرآن For Kids - Ep 15",
     "description": "Urdu · Kids Land · Hazrat Musa  عَلَيْهِ ٱلسَّلَامُ Ka Mojza",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1782,15 +1782,15 @@ const kidsCatalog = [
   },
   {
     "id": "NqgA1Ql5dts",
-    "title": "Quran For Kids - Ep 14",
-    "description": "Urdu · Kids Land · Allah Pak Ki Naimat",
+    "title": "القرآن For Kids - Ep 14",
+    "description": "Urdu · Kids Land · الله Pak Ki Naimat",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=NqgA1Ql5dts"
   },
   {
     "id": "QjQXTryCow0",
-    "title": "Quran For Kids - Ep 13",
+    "title": "القرآن For Kids - Ep 13",
     "description": "Urdu · Kids Land · Hazrat Adam عَلَيْهِ ٱلسَّلَامُ Ka Waqia  ?",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1798,7 +1798,7 @@ const kidsCatalog = [
   },
   {
     "id": "4bfrxEv4XVU",
-    "title": "Quran For Kids - Ep 12",
+    "title": "القرآن For Kids - Ep 12",
     "description": "Urdu · Kids Land · Geebat Kya Hai ?",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1806,7 +1806,7 @@ const kidsCatalog = [
   },
   {
     "id": "uqZE5XOWncE",
-    "title": "Quran For Kids - Ep 11",
+    "title": "القرآن For Kids - Ep 11",
     "description": "Urdu · Kids Land · Shehad Ki  Makhi",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1814,7 +1814,7 @@ const kidsCatalog = [
   },
   {
     "id": "Up0xlJ-SbWA",
-    "title": "Quran For Kids - Ep 10",
+    "title": "القرآن For Kids - Ep 10",
     "description": "Urdu · Kids Land · Chand Ka Mojza",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1822,7 +1822,7 @@ const kidsCatalog = [
   },
   {
     "id": "l5yb9Y6hN7M",
-    "title": "Quran For Kids - Ep 09",
+    "title": "القرآن For Kids - Ep 09",
     "description": "Urdu · Kids Land · Jinn Ka Wajood",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1830,7 +1830,7 @@ const kidsCatalog = [
   },
   {
     "id": "JedFY_rsMhg",
-    "title": "Quran For Kids - Ep 08",
+    "title": "القرآن For Kids - Ep 08",
     "description": "Urdu · Kids Land · Hathion Wala Waqia",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1838,7 +1838,7 @@ const kidsCatalog = [
   },
   {
     "id": "QV8J4fy-ca0",
-    "title": "Quran For Kids - Ep 07",
+    "title": "القرآن For Kids - Ep 07",
     "description": "Urdu · Kids Land · Ahl e Bait Ki Shan",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1846,7 +1846,7 @@ const kidsCatalog = [
   },
   {
     "id": "gTg8ztcjIUs",
-    "title": "Quran For Kids - Ep 06",
+    "title": "القرآن For Kids - Ep 06",
     "description": "Urdu · Kids Land · Kisi Kaam Mein Jaldi Na Karein",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1854,7 +1854,7 @@ const kidsCatalog = [
   },
   {
     "id": "ihksVH7wgpI",
-    "title": "Quran For Kids - Ep 05",
+    "title": "القرآن For Kids - Ep 05",
     "description": "Urdu · Kids Land · Hazrat Yousuf عَلَيْهِ ٱلسَّلَامُ Ka Waqia",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1862,7 +1862,7 @@ const kidsCatalog = [
   },
   {
     "id": "8srLS_j9Uk4",
-    "title": "Quran For Kids - Ep 04",
+    "title": "القرآن For Kids - Ep 04",
     "description": "Urdu · Kids Land · Hazrat Issa عَلَيْهِ ٱلسَّلَامُ Ke Mojzaat",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1870,7 +1870,7 @@ const kidsCatalog = [
   },
   {
     "id": "M2EvoSm021c",
-    "title": "Quran For Kids - Ep 03",
+    "title": "القرآن For Kids - Ep 03",
     "description": "Urdu · Kids Land · Kawway Ka Waqia",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1878,7 +1878,7 @@ const kidsCatalog = [
   },
   {
     "id": "9T4_pE1LcZs",
-    "title": "Quran For Kids - Ep 02",
+    "title": "القرآن For Kids - Ep 02",
     "description": "Urdu · Kids Land · Choonti Ka Waqia",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1886,7 +1886,7 @@ const kidsCatalog = [
   },
   {
     "id": "5tAmtxn76a0",
-    "title": "Quran For Kids - Ep 01",
+    "title": "القرآن For Kids - Ep 01",
     "description": "Urdu · Kids Land · Ramazan Agaya",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1894,7 +1894,7 @@ const kidsCatalog = [
   },
   {
     "id": "Cvmpwcge-DE",
-    "title": "Quran For Kids-  Promo",
+    "title": "القرآن For Kids-  Promo",
     "description": "Urdu · Kids Land · New Ramadan Series",
     "category": "Quran & Arabic Learning",
     "art": "youtube",
@@ -1902,7 +1902,7 @@ const kidsCatalog = [
   },
   {
     "id": "qwGuUI-0vOc",
-    "title": "ALLAH Ho ALLAH Ho",
+    "title": "الله Ho الله Ho",
     "description": "Urdu · Kids Madani Channel · Special Kids AI Poem 2025",
     "category": "Poems & Nasheeds",
     "art": "youtube",
@@ -1918,7 +1918,7 @@ const kidsCatalog = [
   },
   {
     "id": "NLzK7-tA4sw",
-    "title": "Eid Ka Din ALLAH Pak Ka Shukar Karne Aur Rishte Daron Se Malne Ka D…",
+    "title": "Eid Ka Din الله Pak Ka Shukar Karne Aur Rishte Daron Se Malne Ka D…",
     "description": "Urdu · Kids Madani Channel · Eid Special AI Video",
     "category": "Poems & Nasheeds",
     "art": "youtube",
@@ -1990,7 +1990,7 @@ const kidsCatalog = [
   },
   {
     "id": "t6plhOY-t6k",
-    "title": "Sab Kuch ALLAH Nay Banaya Hai",
+    "title": "Sab Kuch الله Nay Banaya Hai",
     "description": "Urdu · Happy Planet · Special Kids AI Poem 2026",
     "category": "Poems & Nasheeds",
     "art": "youtube",
@@ -2014,7 +2014,7 @@ const kidsCatalog = [
   },
   {
     "id": "aPErSeCBm8M",
-    "title": "Learn Iman-e-Mujmal- Happy Planet Kids Learning Video",
+    "title": "Learn إيمان مجمل- Happy Planet Kids Learning Video",
     "description": "Urdu · Happy Planet",
     "category": "Poems & Nasheeds",
     "art": "youtube",
@@ -2022,7 +2022,7 @@ const kidsCatalog = [
   },
   {
     "id": "FKMOERL_mm4",
-    "title": "Learn Iman-e-Mufassal - Happy Planet Kids Learning Video",
+    "title": "Learn إيمان مفصل - Happy Planet Kids Learning Video",
     "description": "Urdu · Happy Planet",
     "category": "Poems & Nasheeds",
     "art": "youtube",
@@ -2838,7 +2838,7 @@ const kidsCatalog = [
   },
   {
     "id": "Rvnortbj9Lc",
-    "title": "Quran For Kids",
+    "title": "القرآن For Kids",
     "description": "Urdu · Kids Land · Ramadan Series  Compilation",
     "category": "Kids Land",
     "art": "youtube",
@@ -3462,7 +3462,7 @@ const kidsCatalog = [
   },
   {
     "id": "cWNGaxBP2qM",
-    "title": "Muhammad ﷺ The Final Prophet",
+    "title": "محمد ﷺ The Final Prophet",
     "description": "English · Kids Land English · English Cartoon",
     "category": "Kids Land English",
     "art": "youtube",
@@ -4111,7 +4111,7 @@ const kidsCatalog = [
   {
     "id": "fHR1KWDulBk",
     "title": "الحث على تعلم القرآن الكريم",
-    "description": "Arabic · Dawateislami Kids · Quran for children",
+    "description": "Arabic · Dawateislami Kids · القرآن for children",
     "category": "Dawateislami Kids",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=fHR1KWDulBk"
@@ -4518,7 +4518,7 @@ const kidsCatalog = [
   },
   {
     "id": "w4-XNpD0Czw",
-    "title": "ALLAH Ho ALLAH Ho",
+    "title": "الله Ho الله Ho",
     "description": "Urdu · Happy Planet · Special Kids AI Poem 2026",
     "category": "Happy Planet",
     "art": "youtube",
@@ -4702,7 +4702,7 @@ const kidsCatalog = [
   },
   {
     "id": "EGhDU2yrK34",
-    "title": "Bismillah Ki Barkat",
+    "title": "بسم الله Ki Barkat",
     "description": "Urdu · Happy Planet · Islamic Poem for Kids",
     "category": "Happy Planet",
     "art": "youtube",
@@ -4782,7 +4782,7 @@ const kidsCatalog = [
   },
   {
     "id": "l7CzfXNqdiI",
-    "title": "ALLAH Pak Tumhe Deikh Raha Hai",
+    "title": "الله Pak Tumhe Deikh Raha Hai",
     "description": "Urdu · Happy Planet · Saad Aur Sadia",
     "category": "Happy Planet",
     "art": "youtube",
@@ -5135,7 +5135,7 @@ const kidsCatalog = [
   {
     "id": "BHbA1-Q1Vlg",
     "title": "Jahaz Mein Musafir Kyun Dar Gaya?",
-    "description": "Urdu · Hamza Cartoon World · Allah Par Tawakkal",
+    "description": "Urdu · Hamza Cartoon World · الله Par Tawakkal",
     "category": "Hamza Cartoon World",
     "art": "youtube",
     "url": "https://www.youtube.com/watch?v=BHbA1-Q1Vlg"
@@ -5558,51 +5558,51 @@ const kidsCatalog = [
   },
   {
     "id": "OeqJhyyXt7w",
-    "title": "Pehla Kalima Tayyib",
+    "title": "الكلمة الطيبة",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=OeqJhyyXt7w",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "dfsIVAcTzYE",
-    "title": "Dusra Kalima Shahadat",
+    "title": "كلمة الشهادة",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=dfsIVAcTzYE",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "GPhXSHKBcUc",
-    "title": "Teesra Kalima Tamjeed",
+    "title": "كلمة التمجيد",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=GPhXSHKBcUc",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "nZFGsiqEKeI",
-    "title": "Chotha Kalima Tauheed",
+    "title": "كلمة التوحيد",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=nZFGsiqEKeI",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "KPcaIbzEWN4",
-    "title": "Panchwa Kalima Astaghfar",
+    "title": "كلمة الاستغفار",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=KPcaIbzEWN4",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "9KdDCL4Ra_s",
-    "title": "Chhatta Kalima Radd-e-Kufr",
+    "title": "كلمة رد الكفر",
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=9KdDCL4Ra_s",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "nVwLG-9ETII",
@@ -5610,7 +5610,7 @@ const kidsCatalog = [
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/watch?v=nVwLG-9ETII",
     "art": "youtube",
-    "description": "Hamza 6 kalmay · Playlist selection"
+    "description": "Hamza الكلمات الست · Playlist selection"
   },
   {
     "id": "hamza-6-playlist",
@@ -5618,7 +5618,7 @@ const kidsCatalog = [
     "category": "Hamza 6 kalmay",
     "url": "https://www.youtube.com/playlist?list=PLPZvgDQ8_pLw",
     "art": "coast",
-    "description": "Hamza 6 kalmay · Play in YouTube playlist order."
+    "description": "Hamza الكلمات الست · Play in YouTube playlist order."
   },
   {
     "id": "RxKHfn9UVCc",

@@ -95,7 +95,7 @@ $('#close').onclick=()=>modal.close();modal.onclose=()=>{if(modal.open)return;bo
 function browseCard(video){
  return '<button class="card" data-play="'+esc(video.id)+'"><div class="thumb"><img alt="" loading="lazy" decoding="async" '+
   (coverId(video)?'data-youtube-cover referrerpolicy="no-referrer" ':'')+'src="'+esc(cover(video))+'"><span class="tag">'+esc(source(video.url).name)+
-  '</span></div><strong>'+esc(video.title)+'</strong><small>'+esc(video.category)+'</small></button>';
+  '</span></div><strong>'+esc(ArabicText.fix(video.title))+'</strong><small>'+esc(ArabicText.category(video.category))+'</small></button>';
 }
 function showMoreTitles(through=browseLimit,focus=false){
  const grid=$('#browse-grid'),more=$('#browse-more');
@@ -140,7 +140,7 @@ function render(){
   pendingChannels.length&&!navigator.onLine?'Connect to the internet to load channel uploads.':'No videos in this collection yet.';
  main.innerHTML=(page==='home'&&first?Spotlight.html(titles,{esc,cover}):'<div class="page"><div class="eyebrow">Strand TV</div><h1>Video library</h1></div>')+
  ([cloudError,inPersonal()?personalError:''].filter(Boolean).map(error=>'<p class="err">'+esc(error)+'</p>').join(''))+
- '<div class="bar"><h2>'+ (page==='home'?'Explore the collection':'Browse by category')+'</h2><span>'+browseResults.length+' titles</span></div><div class="filters">'+['',...catalog.categories].map(c=>'<button aria-pressed="'+(filter===c)+'" class="'+(filter===c?'active':'')+'" data-filter="'+esc(c)+'">'+esc(c||'All titles')+'</button>').join('')+
+ '<div class="bar"><h2>'+ (page==='home'?'Explore the collection':'Browse by category')+'</h2><span>'+browseResults.length+' titles</span></div><div class="filters">'+['',...catalog.categories].map(c=>'<button aria-pressed="'+(filter===c)+'" class="'+(filter===c?'active':'')+'" data-filter="'+esc(c)+'" title="'+esc(c)+'">'+esc(c?ArabicText.category(c):'All titles')+'</button>').join('')+
  '</div><div class="grid" id="browse-grid">'+browseResults.slice(0,browseLimit).map(browseCard).join('')+'</div>'+
  (browseResults.length?'<button id="browse-more" aria-controls="browse-grid"'+(browseLimit>=browseResults.length?' hidden':'')+'>Load more titles</button>':'<p class="empty" role="status">'+emptyMessage+'</p>');
  const more=$('#browse-more');
@@ -222,7 +222,7 @@ function offlineRow(video){
  const actions=saved?button('play',video.key,'Play %s')+
   button('remove',video.key,'Remove %s from this device'):button('save',video.id,'Save %s for offline',true);
  return '<li class="offline-title" data-offline-row="'+esc(video.id)+'"><img src="'+esc(image)+'" alt="" loading="lazy">'+
-  '<div class="offline-name"><strong>'+title+'</strong><small>'+esc(saved?formatMB(video.size)+' MB':video.category)+'</small></div>'+
+  '<div class="offline-name"><strong>'+title+'</strong><small>'+esc(saved?formatMB(video.size)+' MB':ArabicText.category(video.category))+'</small></div>'+
   (actions?'<div class="offline-title-actions">'+actions+'</div>':'')+'</li>';
 }
 function formatMB(bytes){
