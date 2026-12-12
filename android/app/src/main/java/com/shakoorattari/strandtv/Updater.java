@@ -38,8 +38,8 @@ import org.json.JSONObject;
 
 /** Required in-app updates: one dialog that offers, downloads, verifies and hands off to the system installer. */
 final class Updater {
-    private static final String VERSION_URL = "https://shakoorattari.com/tv/version.json";
-    private static final String APK_URL = "https://shakoorattari.com/tv/strand-tv.apk";
+    private static final String VERSION_URL = BuildConfig.VERSION_URL;
+    private static final String APK_URL = BuildConfig.APK_URL;
     private static final long RECHECK_MS = 10 * 60 * 1000;
 
     private enum Step { OFFER, PERMISSION, DOWNLOADING, READY, FAILED }

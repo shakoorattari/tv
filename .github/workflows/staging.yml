@@ -1,0 +1,19 @@
+name: Publish staging
+
+# A push to the staging branch rebuilds the site. GitHub Pages deploys only from main, so this asks the
+# main deploy workflow to run; it builds production from main and staging from this branch together.
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the main deploy workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main

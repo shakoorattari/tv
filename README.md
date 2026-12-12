@@ -13,6 +13,8 @@ Strand TV is an installable web app (manifest and icons in `dist/`): Android Chr
 
 [Project memory](docs/PROJECT-MEMORY.md) · [Enhancement roadmap](docs/ROADMAP.md) · [Architecture and Firebase](docs/DEVELOPMENT.md) · [Release, versions and recovery](docs/RELEASE.md) · [Changelog](dist/changelog.json) (also on the app's About page) · [Signed Android TV installer](https://shakoorattari.com/tv/strand-tv.apk)
 
+**Staging:** pushes to the `staging` branch publish a test copy at `/tv/staging/` with its own installable app, see [Release docs](docs/RELEASE.md#staging-test-before-production).
+
 ## YouTube previews in Studio
 
 Paste a watch, short, live, embed or youtu.be video URL. The editor previews the YouTube thumbnail and fills available title and description fields. You can edit the text or select local artwork. Existing titles and descriptions are preserved on opening Edit.
