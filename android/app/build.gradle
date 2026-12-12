@@ -46,7 +46,9 @@ android {
     }
     buildTypes {
         debug { applicationIdSuffix '.preview' }
-        if (staging) release { signingConfig signingConfigs.staging }
+        if (staging) {
+            release { signingConfig signingConfigs.staging }
+        }
     }
 }
 
