@@ -12,8 +12,8 @@ if (googleClientId && !(googleClientId ==~ /[A-Za-z0-9-]+[.]apps[.]googleusercon
 }
 
 // -PstrandEnv=staging builds a separate app that tests the /tv/staging/ site and never touches production.
-def staging = (findProperty('strandEnv') ?: 'production') == 'staging'
-def appPath = staging ? '/tv/staging/' : '/tv/'
+def isStaging = (findProperty('strandEnv') ?: 'production') == 'staging'
+def appPath = isStaging ? '/tv/staging/' : '/tv/'
 
 android {
     namespace 'com.shakoorattari.strandtv'
@@ -30,10 +30,10 @@ android {
         versionName changelog.android[0].version
         buildConfigField 'String', 'APP_PATH', '"' + appPath + '"'
         buildConfigField 'String', 'VERSION_URL', '"https://shakoorattari.com' + appPath + 'version.json"'
-        buildConfigField 'String', 'APK_URL', '"https://shakoorattari.com' + appPath + (staging ? 'strand-tv-staging.apk' : 'strand-tv.apk') + '"'
-        manifestPlaceholders = [appLabel: staging ? 'Strand TV Staging' : 'Strand TV',
-                                appScheme: staging ? 'strandtv-staging' : 'strandtv']
-        if (staging) applicationIdSuffix '.staging'
+        buildConfigField 'String', 'APK_URL', '"https://shakoorattari.com' + appPath + (isStaging ? 'strand-tv-staging.apk' : 'strand-tv.apk') + '"'
+        manifestPlaceholders = [appLabel: isStaging ? 'Strand TV Staging' : 'Strand TV',
+                                appScheme: isStaging ? 'strandtv-staging' : 'strandtv']
+        if (isStaging) applicationIdSuffix '.staging'
     }
     signingConfigs {
         // Public, test-only key (like Android's debug key) so staging builds can update each other.
@@ -46,7 +46,7 @@ android {
     }
     buildTypes {
         debug { applicationIdSuffix '.preview' }
-        if (staging) {
+        if (isStaging) {
             release { signingConfig signingConfigs.staging }
         }
     }
