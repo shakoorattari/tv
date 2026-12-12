@@ -3,7 +3,7 @@ A lightweight TV-friendly video library with a browser-based editor and optional
 
 Serve the dist directory with `python3 -m http.server 8080 --directory dist`, then open http://localhost:8080/. Deploy the contents of dist under /tv/ on a static host. See [the development guide](docs/DEVELOPMENT.md) for Firebase setup, Android TV architecture and deployment options.
 
-Channel selections and the seven videos listed by the Hamza 6 kalmay playlist are in dist/kids-catalog.js. The full-playlist card opens YouTube's playlist player. The bundled update merges into existing device libraries, preserving edits. Firebase administrators with a previously saved shared catalogue can add entries in Studio.
+Over 300 kids' titles from the Dawateislami family of channels (Kids Madani Channel, Kids Land in Urdu, English and Arabic, Dawateislami Kids, Hamza Cartoon World, Happy Planet and Madani Channel picks) and the Hamza 6 kalmay playlist are in dist/kids-catalog.js. Run `node scripts/check-catalog.mjs --online` to validate the catalogue and re-check every video against YouTube; CI runs the offline check. The full-playlist card opens YouTube's playlist player. The bundled update merges into existing device libraries, preserving edits. Firebase administrators with a previously saved shared catalogue can add entries in Studio.
 
 ## Project documentation
 

@@ -1,6 +1,15 @@
 {
   "web": [
     {
+      "version": "1.12.0",
+      "date": "2026-12-12",
+      "changes": [
+        "The kids’ library grows to over 300 titles from the Dawateislami family of channels, in Urdu, English and Arabic.",
+        "New shelves: Dawateislami Kids, Kids Land (Urdu), Kids Land English, Kids Land Arabic, and Quran & Arabic Learning from Kids Madani Channel, alongside Hamza Cartoon World and Happy Planet.",
+        "Every video now shows its real YouTube thumbnail, and descriptions state the language and series."
+      ]
+    },
+    {
       "version": "1.11.0",
       "date": "2026-11-27",
       "changes": [

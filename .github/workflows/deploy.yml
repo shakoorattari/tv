@@ -35,6 +35,7 @@ jobs:
           set -eu
           for script in dist/*.js worker/*.mjs; do node --check "$script"; done
           node --test scripts/device-auth.test.mjs
+          node scripts/check-catalog.mjs
           mkdir -p _site
           cp dist/*.html dist/*.js dist/*.css dist/*.json _site/
           cp -R dist/art _site/art
