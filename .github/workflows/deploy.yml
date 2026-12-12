@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
+  # Publishing the staging site: staging.yml dispatches this on main, because Pages deploys only from main.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ jobs:
       - name: Check client scripts and prepare static site
         run: |
           set -eu
-          for script in dist/*.js worker/*.mjs; do node --check "$script"; done
+          for script in dist/*.js worker/*.mjs scripts/staging-overlay.js scripts/stage-site.mjs; do node --check "$script"; done
           node --test scripts/device-auth.test.mjs
           node scripts/check-catalog.mjs
           mkdir -p _site
@@ -43,7 +45,7 @@ jobs:
       - name: Check changelog and version bumps
         run: node scripts/check-changelog.mjs ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - name: Configure optional Firebase and YouTube services
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           DEVICE_AUTH_URL: ${{ vars.STRAND_DEVICE_AUTH_URL }}
           FIREBASE_WEB_CONFIG: ${{ vars.STRAND_FIREBASE_CONFIG }}
@@ -82,9 +84,9 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/configure-pages@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
       - name: Stage web app and unsigned APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk _site/unsigned.apk
           node --input-type=module > _site/version.json <<'JS'
@@ -100,15 +102,91 @@ jobs:
           # Per-build script and style URLs, so a reload never mixes a new page with cached old files.
           sed -i -E "s#(src|href)=\"\./([a-z-]+\.(js|css))\"#\1=\"./\2?v=${GITHUB_SHA::7}\"#g" _site/index.html
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: release-inputs
           path: _site
           if-no-files-found: error
 
+  # Builds the staging branch into /tv/staging/ with its own installable app. Best effort: a broken or
+  # missing staging branch must never block a production deploy.
+  stage:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Find the staging branch
+        id: find
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" staging > /dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No staging branch yet; skipping." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.find.outputs.found == 'true'
+        with:
+          ref: staging
+          fetch-depth: 0
+      - name: Version the staging app
+        if: steps.find.outputs.found == 'true'
+        run: echo "STRAND_VERSION_CODE=$((100 + $(git rev-list --count HEAD -- android)))" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        if: steps.find.outputs.found == 'true'
+        with:
+          node-version: 22
+      - name: Build the staging site
+        if: steps.find.outputs.found == 'true'
+        run: |
+          set -eu
+          for script in dist/*.js worker/*.mjs scripts/staging-overlay.js scripts/stage-site.mjs; do node --check "$script"; done
+          node scripts/check-catalog.mjs
+          mkdir -p _stage
+          cp dist/*.html dist/*.js dist/*.css dist/*.json _stage/
+          cp -R dist/art _stage/art
+          cp -R dist/icons _stage/icons
+          node scripts/stage-site.mjs _stage
+          sha="$(git rev-parse --short=7 HEAD)"
+          printf '\nwindow.STRAND_BUILD = "%s";\nwindow.STRAND_VERSION = "%s";\n' "$(git rev-parse HEAD)" \
+            "$(node -p "require('./dist/changelog.json').web[0].version")" >> _stage/config.js
+          sed -i "s/STRAND_SW_BUILD/stg-$sha/g" _stage/sw.js
+          sed -i -E "s#(src|href)=\"\./([a-z-]+\.(js|css))\"#\1=\"./\2?v=$sha\"#g" _stage/index.html
+      - uses: actions/setup-java@v4
+        if: steps.find.outputs.found == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.find.outputs.found == 'true'
+        with:
+          gradle-version: '8.9'
+      - name: Build the staging Android app
+        if: steps.find.outputs.found == 'true'
+        run: |
+          set -eu
+          gradle --project-dir android -PstrandEnv=staging :app:assembleRelease
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
+          cp "$apk" _stage/strand-tv-staging.apk
+          node --input-type=module > _stage/version.json <<'JS'
+          import {readFileSync} from 'node:fs';
+          const log = JSON.parse(readFileSync('dist/changelog.json', 'utf8'));
+          const app = log.android[0];
+          console.log(JSON.stringify({versionCode: Number(process.env.STRAND_VERSION_CODE), versionName: app.version,
+            notes: app.changes, web: log.web[0].version, build: process.env.GITHUB_SHA, env: 'staging'}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: steps.find.outputs.found == 'true'
+        with:
+          name: staging-site
+          path: _stage
+          if-no-files-found: error
+
   deploy:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, stage]
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -122,6 +200,13 @@ jobs:
         with:
           name: release-inputs
           path: _site
+      - name: Add the staging site, if the staging branch built
+        if: needs.stage.result == 'success'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: staging-site
+          path: _site/staging
       - name: Sign and verify Android TV download
         env:
           TV_KEYSTORE: ${{ secrets.TV_KEYSTORE }}

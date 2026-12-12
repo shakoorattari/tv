@@ -11,6 +11,10 @@ if (googleClientId && !(googleClientId ==~ /[A-Za-z0-9-]+[.]apps[.]googleusercon
     throw new GradleException('STRAND_GOOGLE_CLIENT_ID must be a Google OAuth Web client ID')
 }
 
+// -PstrandEnv=staging builds a separate app that tests the /tv/staging/ site and never touches production.
+def isStaging = (findProperty('strandEnv') ?: 'production') == 'staging'
+def appPath = isStaging ? '/tv/staging/' : '/tv/'
+
 android {
     namespace 'com.shakoorattari.strandtv'
     compileSdk 35
@@ -24,9 +28,27 @@ android {
         targetSdk 35
         versionCode Integer.parseInt(System.getenv('STRAND_VERSION_CODE') ?: '1')
         versionName changelog.android[0].version
+        buildConfigField 'String', 'APP_PATH', '"' + appPath + '"'
+        buildConfigField 'String', 'VERSION_URL', '"https://shakoorattari.com' + appPath + 'version.json"'
+        buildConfigField 'String', 'APK_URL', '"https://shakoorattari.com' + appPath + (isStaging ? 'strand-tv-staging.apk' : 'strand-tv.apk') + '"'
+        manifestPlaceholders = [appLabel: isStaging ? 'Strand TV Staging' : 'Strand TV',
+                                appScheme: isStaging ? 'strandtv-staging' : 'strandtv']
+        if (isStaging) applicationIdSuffix '.staging'
+    }
+    signingConfigs {
+        // Public, test-only key (like Android's debug key) so staging builds can update each other.
+        staging {
+            storeFile file('staging.keystore')
+            storePassword 'strandstaging'
+            keyAlias 'staging'
+            keyPassword 'strandstaging'
+        }
     }
     buildTypes {
         debug { applicationIdSuffix '.preview' }
+        if (isStaging) {
+            release { signingConfig signingConfigs.staging }
+        }
     }
 }
 

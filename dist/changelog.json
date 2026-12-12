@@ -144,6 +144,13 @@
   ],
   "android": [
     {
+      "version": "1.5.1",
+      "date": "2026-12-12",
+      "changes": [
+        "Under-the-hood update so the team can test new versions in a separate staging copy before they reach you. Nothing changes in how the app looks or works."
+      ]
+    },
+    {
       "version": "1.5.0",
       "date": "2026-11-27",
       "changes": [
