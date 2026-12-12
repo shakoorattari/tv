@@ -221,3 +221,7 @@ footer .version-link:hover{color:#edf4ed}
 @keyframes bounce{0%{opacity:0;transform:translateY(-90px) scale(.5)}60%{opacity:1;transform:translateY(8px) scale(1.1)}100%{transform:none}}
 @media (max-width:600px){.spotlight{margin:12px 3vw 4px;border-radius:20px;min-height:400px}.slide-shade{background:linear-gradient(0deg,#071317f5 0,#071317b0 48%,#07131722 100%)}.slide-arrow{display:none}.slide-copy{max-width:100%}}
 @media (prefers-reduced-motion:reduce){.slide,.slide.on,.slide-bg,.slide *,.sky span,.splash-sky span,.splash-card *,#splash{animation:none!important;transition:none!important}.slide-bg{transform:none!important}.dot.on::after{transform:scaleX(1)}}
+/* Arabic script: a calligraphic-friendly stack, and splash words that float like the balloons */
+:lang(ar),.splash-hello[lang=ar]{font-family:"Noto Naskh Arabic","Amiri","Geeza Pro","Traditional Arabic","Segoe UI",system-ui,sans-serif}
+.splash-hello[lang=ar]{font-size:clamp(26px,5.6vw,42px);line-height:1.5;margin-top:6px;color:#ffe9a8;text-shadow:0 2px 18px #ffd16688}
+.splash-sky span.word{font-size:clamp(20px,3.6vw,32px);font-weight:700;color:#ffe9a8;text-shadow:0 0 14px #ffd16688;white-space:nowrap}

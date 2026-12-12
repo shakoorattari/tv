@@ -1,6 +1,15 @@
 {
   "web": [
     {
+      "version": "1.14.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Quranic words and phrases now appear in Arabic script instead of Latin letters, including the six Kalimas, بسم الله, الله and القرآن, in video titles, shelves, the player and the welcome screen.",
+        "The welcome screen greets kids with السلام عليكم ورحمة الله وبركاته while بسم الله, الحمد لله, ما شاء الله and سبحان الله float by.",
+        "Shelves such as القرآن والعربية and أناشيد وقصائد use Arabic names."
+      ]
+    },
+    {
       "version": "1.13.0",
       "date": "2026-12-12",
       "changes": [
