@@ -243,7 +243,7 @@ const StrandPlayer = (() => {
         img.loading = 'lazy';
         img.src = entry.poster;
         const name = document.createElement('span');
-        name.textContent = entry.title;
+        name.textContent = ArabicText.fix(entry.title);
         card.append(img, name);
         return card;
       });
@@ -284,7 +284,7 @@ const StrandPlayer = (() => {
       setState('loading');
       root.dataset.kind = kind;
       ui.poster.src = item.poster;
-      ui.title.textContent = item.title;
+      ui.title.textContent = ArabicText.fix(item.title);
       setPlayIcon(false);
       mark();
       if (kind === 'none') {

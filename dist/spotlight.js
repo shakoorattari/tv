@@ -26,8 +26,8 @@ const Spotlight = (() => {
 
   // Descriptions read "Language · Channel · Series"; older entries are plain text.
   function copy(v) {
-    const [language, channel, ...rest] = String(v.description || '').split(' · ');
-    return /^(Urdu|English|Arabic)$/.test(language) ? {chip: language + ' · ' + (channel || v.category), text: rest.join(' · ')} : {chip: v.category, text: v.description || ''};
+    const [language, channel, ...rest] = ArabicText.fix(v.description || '').split(' · ');
+    return /^(Urdu|English|Arabic)$/.test(language) ? {chip: language + ' · ' + (channel || ArabicText.category(v.category)), text: rest.join(' · ')} : {chip: ArabicText.category(v.category), text: ArabicText.fix(v.description || '')};
   }
 
   function html(titles, {esc, cover}) {
@@ -39,7 +39,7 @@ const Spotlight = (() => {
       const c = copy(v);
       return '<article class="slide' + (i === state.index ? ' on' : '') + '" data-slide="' + i + '" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + picks.length + '"' + (i === state.index ? '' : ' aria-hidden="true"') + '>' +
         '<img class="slide-bg" alt="" src="' + esc(wide(cover(v))) + '" data-id="' + esc(v.id) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' decoding="async">' +
-        '<div class="slide-shade"></div><div class="slide-copy"><span class="slide-chip">' + esc(c.chip) + '</span><h2>' + esc(v.title) + '</h2>' +
+        '<div class="slide-shade"></div><div class="slide-copy"><span class="slide-chip">' + esc(c.chip) + '</span><h2>' + esc(ArabicText.fix(v.title)) + '</h2>' +
         (c.text ? '<p>' + esc(c.text) + '</p>' : '') +
         '<button class="primary" data-play="' + esc(v.id) + '"' + (i === state.index ? '' : ' tabindex="-1"') + '>▶ &nbsp; Watch now</button></div></article>';
     }).join('');
@@ -132,9 +132,9 @@ const Spotlight = (() => {
     const el = document.createElement('div');
     el.id = 'splash';
     el.setAttribute('role', 'presentation');
-    el.innerHTML = '<div class="splash-sky" aria-hidden="true">' + ['🎈', '⭐', '🌙', '🎈', '✨', '🌟', '☁️', '🎈', '⭐', '✨'].map(s => '<span>' + s + '</span>').join('') + '</div>' +
+    el.innerHTML = '<div class="splash-sky" aria-hidden="true">' + ['🎈', 'بسم الله', '🌙', 'الحمد لله', '✨', '🌟', 'ما شاء الله', '🎈', 'سبحان الله', '⭐'].map(s => '<span' + (/[\u0600-\u06FF]/.test(s) ? ' class="word" lang="ar"' : '') + '>' + s + '</span>').join('') + '</div>' +
       '<div class="splash-card"><div class="splash-logo">≋</div><div class="splash-name">Strand <small>TV</small></div>' +
-      '<p class="splash-hello">Assalamu Alaikum! 👋</p><p class="splash-sub">Let’s watch, learn and have fun</p><div class="splash-bar"><i></i></div></div>';
+      '<p class="splash-hello" lang="ar" dir="rtl">السلام عليكم ورحمة الله وبركاته</p><p class="splash-sub">Welcome! Let’s watch, learn and have fun</p><div class="splash-bar"><i></i></div></div>';
     document.body.append(el);
     let done = false;
     const close = () => {

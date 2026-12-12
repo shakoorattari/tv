@@ -5,11 +5,13 @@ Serve the dist directory with `python3 -m http.server 8080 --directory dist`, th
 
 Over 700 kids' titles from the Dawateislami family of channels (Kids Madani Channel, Kids Land in Urdu, English and Arabic, Dawateislami Kids, Hamza Cartoon World, Happy Planet and Madani Channel picks) and the Hamza 6 kalmay playlist are in dist/kids-catalog.js. Run `node scripts/check-catalog.mjs --online` to validate the catalogue and re-check every video against YouTube; CI runs the offline check. `node scripts/sync-catalog.mjs` lists newly published videos from the channels in `scripts/catalog-sources.json`, and `--write` verifies and appends them.
 
+Quranic words and phrases are shown in Arabic script (rules in `dist/arabic.js`; `node scripts/arabize-catalog.mjs --write` repairs the catalogue and CI rejects romanised ones).
+
 Strand TV is an installable web app (manifest and icons in `dist/`): Android Chrome offers a one-tap install and iPhone/iPad use Add to Home Screen. The signed APK remains for Android TV. The full-playlist card opens YouTube's playlist player. The bundled update merges into existing device libraries, preserving edits. Firebase administrators with a previously saved shared catalogue can add entries in Studio.
 
 ## Project documentation
 
-[Project memory and roadmap](docs/PROJECT-MEMORY.md) · [Architecture and Firebase](docs/DEVELOPMENT.md) · [Release, versions and recovery](docs/RELEASE.md) · [Changelog](dist/changelog.json) (also on the app's About page) · [Signed Android TV installer](https://shakoorattari.com/tv/strand-tv.apk)
+[Project memory](docs/PROJECT-MEMORY.md) · [Enhancement roadmap](docs/ROADMAP.md) · [Architecture and Firebase](docs/DEVELOPMENT.md) · [Release, versions and recovery](docs/RELEASE.md) · [Changelog](dist/changelog.json) (also on the app's About page) · [Signed Android TV installer](https://shakoorattari.com/tv/strand-tv.apk)
 
 ## YouTube previews in Studio
 

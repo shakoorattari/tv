@@ -2,6 +2,7 @@
 // (run it before releases, since videos get removed or made private): node scripts/check-catalog.mjs [--online]
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {ArabicText} from './arabic.mjs';
 
 const source = readFileSync(new URL('../dist/kids-catalog.js', import.meta.url), 'utf8');
 const catalog = vm.runInNewContext(source + '\nkidsCatalog');
@@ -20,6 +21,9 @@ for (const [i, v] of catalog.entries()) {
   if (/watch\?v=/.test(v.url ?? '') && v.url.slice(-11) !== v.id) errors.push(`${at}: id does not match the video in its url`);
   if (!['youtube', 'aurora', 'coast', 'bloom'].includes(v.art)) errors.push(`${at}: unknown art "${v.art}"`);
   if ((v.title ?? '').length > 80) errors.push(`${at}: title is longer than 80 characters`);
+  for (const field of ['title', 'description']) {
+    if (v[field] && ArabicText.fix(v[field]) !== v[field]) errors.push(`${at}: ${field} has a Quranic word or phrase in Latin letters; write it in Arabic script (node scripts/arabize-catalog.mjs fixes it)`);
+  }
   counts[v.category] = (counts[v.category] ?? 0) + 1;
 }
 // Entries added since the expanded catalogue follow "Language · Channel · Series" so the app can be filtered by language later.
