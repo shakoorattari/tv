@@ -20,7 +20,7 @@ Dawateislami family of channels, and **Quranic words and phrases written in Arab
 - A **language switch** (Urdu, English, Arabic) that filters shelves, and an interface that can run right-to-left.
 
 ## 4. Discover like a TV app
-- Horizontal **shelf rows** (Netflix style) with focus scaling, instead of one long grid; remote-friendly rows for Android TV.
+- ~~Horizontal shelf rows~~ shipped in 1.15.0 (Latest, Most watched, Today's picks, Quran & duas, Nasheeds). Still to do: focus scaling and D-pad row navigation for Android TV, a "Continue watching" row, and "New for you" per profile.
 - **Search**, including voice search, and "More like this" after a video ends.
 - Android TV launcher banner polish; a Play Store listing through a Trusted Web Activity so no APK sideloading is needed on Android.
 
@@ -31,6 +31,7 @@ Dawateislami family of channels, and **Quranic words and phrases written in Arab
 
 ## 6. Catalogue health
 - Weekly GitHub Action that runs `node scripts/check-catalog.mjs --online` and opens an issue listing removed or private videos.
+- After every sync run `node scripts/fetch-stats.mjs --missing`. It fills `dist/kids-stats.js` (publish date and views) that drives the Latest and Most watched shelves, and CI fails if under 90% of titles have stats. Refresh all view counts monthly with `node scripts/fetch-stats.mjs --slow`.
 - Keep the daily sync (`scripts/sync-catalog.mjs`) honest: kid-appropriate only, no lectures, Q&A, live streams or promos.
 - Split the catalogue into per-shelf JSON that loads on demand once it passes about 1,500 titles.
 

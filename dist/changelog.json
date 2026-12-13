@@ -1,6 +1,16 @@
 {
   "web": [
     {
+      "version": "1.15.0",
+      "date": "2026-12-13",
+      "changes": [
+        "New shelves at the top of Discover: Latest videos from every channel (with NEW badges), Most watched, Today’s picks, Quran & duas, and Nasheeds & poems.",
+        "The welcome carousel now opens with the newest uploads.",
+        "Pick a language, Urdu, English or العربية, to see only videos in it.",
+        "Organize button: move shelves and categories up or down, or hide the ones you don’t use. The category row is now a single swipeable line instead of a long wall of buttons."
+      ]
+    },
+    {
       "version": "1.14.1",
       "date": "2026-12-12",
       "changes": [
