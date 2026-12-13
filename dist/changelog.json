@@ -1,6 +1,13 @@
 {
   "web": [
     {
+      "version": "1.18.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Latest videos and Most watched now refresh every day on their own, so new views and uploads show up without waiting for an app update."
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-13",
       "changes": [

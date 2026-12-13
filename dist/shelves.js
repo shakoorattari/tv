@@ -16,7 +16,35 @@ const Shelves = (() => {
   const LANGUAGES = [['', 'All'], ['Urdu', 'Urdu'], ['English', 'English'], ['Arabic', 'العربية']];
   const ROW = 14, PER_CATEGORY = 3, FRESH_DAYS = 14;
 
-  const stats = id => (typeof kidsStats === 'object' && kidsStats[id]) || null;
+  // Bundled stats are the fallback; fresher ones published to Firestore by the scheduled job win per title.
+  let live = {};
+  const stats = id => live[id] || (typeof kidsStats === 'object' && kidsStats[id]) || null;
+  const LIVE_KEY = 'strand.stats.v1', LIVE_TTL = 6 * 36e5;
+  const valid = ([date, views]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(views) && views >= 0;
+  const accept = data => {
+    const next = {};
+    if (data && typeof data === 'object') for (const [id, v] of Object.entries(data)) if (/^[\w-]{11}$/.test(id) && Array.isArray(v) && valid(v)) next[id] = [v[0], v[1]];
+    return next;
+  };
+  // Resolves true when newer stats were applied, so the caller can redraw.
+  async function loadLive(config) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIVE_KEY));
+      if (saved && Date.now() - saved.at < LIVE_TTL) { live = accept(saved.data); return false; }
+      if (saved) live = accept(saved.data);
+    } catch {}
+    if (!config?.projectId || !config?.apiKey || !navigator.onLine) return Object.keys(live).length > 0;
+    try {
+      const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(config.projectId) + '/databases/(default)/documents/stats/current?key=' + encodeURIComponent(config.apiKey);
+      const res = await fetch(url, {signal: AbortSignal.timeout(10000), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!res.ok) return false;
+      const data = accept(JSON.parse((await res.json()).fields?.json?.stringValue || '{}'));
+      if (!Object.keys(data).length) return false;
+      live = data;
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify({at: Date.now(), data})); } catch {}
+      return true;
+    } catch { return false; }
+  }
   const day = iso => Date.parse(iso + 'T00:00:00Z');
 
   function read() {
@@ -190,5 +218,5 @@ const Shelves = (() => {
     });
   }
 
-  return {html, recordWatched, clearHistory, matches, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
+  return {html, loadLive, recordWatched, clearHistory, matches, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
 })();
