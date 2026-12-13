@@ -1,6 +1,14 @@
 {
   "web": [
     {
+      "version": "1.17.0",
+      "date": "2026-12-13",
+      "changes": [
+        "New Continue watching row at the top of Discover: videos you started recently are one tap away. Clear it any time.",
+        "Search: type a word to find videos by title, topic or category. Devices that support it also get a microphone button for voice search."
+      ]
+    },
+    {
       "version": "1.16.0",
       "date": "2026-12-13",
       "changes": [
@@ -169,6 +177,13 @@
     }
   ],
   "android": [
+    {
+      "version": "1.6.0",
+      "date": "2026-12-13",
+      "changes": [
+        "Voice search: press the microphone beside the search box and say a video name or topic. The TV or phone's own speech dialog listens."
+      ]
+    },
     {
       "version": "1.5.2",
       "date": "2026-12-13",
