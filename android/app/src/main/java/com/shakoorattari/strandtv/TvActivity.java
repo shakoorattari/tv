@@ -10,6 +10,8 @@ import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.net.Uri;
+import android.speech.RecognizerIntent;
+import java.util.ArrayList;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -126,12 +128,39 @@ public final class TvActivity extends Activity {
                         ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
                 }
             });
+        WebViewCompat.addWebMessageListener(browser, "StrandVoice",
+            Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
+                if (!mainFrame || !isStrandPage(view.getUrl()) || !"listen".equals(message.getData())) return;
+                listenForSearch();
+            });
         if (BuildConfig.GOOGLE_CLIENT_ID.isEmpty()) return;
         WebViewCompat.addWebMessageListener(browser, "StrandGoogle",
             Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
                 if (!mainFrame || !isStrandPage(view.getUrl()) || !"sign-in".equals(message.getData())) return;
                 signInWithGoogle(BuildConfig.GOOGLE_CLIENT_ID, reply);
             });
+    }
+
+    private static final int VOICE_REQUEST = 4721;
+
+    // The system speech dialog does the listening, so the app needs no microphone permission.
+    private void listenForSearch() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say a video name or topic");
+        try {
+            startActivityForResult(intent, VOICE_REQUEST);
+        } catch (ActivityNotFoundException error) {
+            Toast.makeText(this, "Voice search isn't available on this device.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != VOICE_REQUEST || result != RESULT_OK || data == null) return;
+        ArrayList<String> heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (heard == null || heard.isEmpty()) return;
+        browser.evaluateJavascript("window.strandVoiceResult&&window.strandVoiceResult(" + JSONObject.quote(heard.get(0)) + ")", null);
     }
 
     private boolean isStrandPage(String url) {
