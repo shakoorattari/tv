@@ -1,6 +1,15 @@
 {
   "web": [
     {
+      "version": "1.16.0",
+      "date": "2026-12-13",
+      "changes": [
+        "TV remote: Back now steps out one level at a time, from video to list, from other pages to Discover, from a filter to everything, to the top, and only then exits after a second press.",
+        "The welcome carousel is easier to use with a remote: Left and Right on Watch now flip slides, and the TV app starts on it so OK plays right away.",
+        "Selected items are much easier to see from the sofa: a bright outline and a gentle zoom on videos, categories and buttons, and the list scrolls to keep your choice centred."
+      ]
+    },
+    {
       "version": "1.15.0",
       "date": "2026-12-13",
       "changes": [
@@ -160,6 +169,13 @@
     }
   ],
   "android": [
+    {
+      "version": "1.5.2",
+      "date": "2026-12-13",
+      "changes": [
+        "Pressing Back on the remote no longer closes the app while you are still browsing. It steps back first and asks you to press Back again to exit."
+      ]
+    },
     {
       "version": "1.5.1",
       "date": "2026-12-12",
