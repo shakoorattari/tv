@@ -533,7 +533,11 @@ const StrandPlayer = (() => {
       if (!root.isConnected) return close();
       const k = e.key, active = document.activeElement;
       const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-      if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack') { stop(); return close(); }
+      if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack') {
+        // In the Android app the activity owns Back (via strandBack); handling it here too would take two steps at once.
+        if (/StrandTVApp\//.test(navigator.userAgent)) return;
+        stop(); return close();
+      }
       if (!ui.panel.hidden) return;
       if (k === 'MediaPlayPause') { stop(); togglePlay(); return showUi(); }
       if (k === 'MediaPlay') { stop(); return adapter?.play(); }
