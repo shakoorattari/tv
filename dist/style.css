@@ -239,3 +239,13 @@ footer .version-link:hover{color:#edf4ed}
 .org-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #26343a}.org-row:last-child{border:0}
 .org-show{display:flex;flex:1;align-items:center;gap:10px;margin:0;min-width:0}.org-show input{width:20px;height:20px;flex:none;padding:0}
 .org-show small{display:block;color:#a3b4b1;font-size:12px}.org-row button{padding:4px 12px;flex:none}.org-row button[disabled]{opacity:.3;cursor:default}
+
+/* TV remote and keyboard focus: a big, obvious selection that is readable from the sofa */
+.thumb{transition:transform .14s ease,box-shadow .14s ease}
+.card:focus-visible{outline:none}
+.card:focus-visible .thumb{outline:4px solid #ffd45c;outline-offset:2px;transform:scale(1.04);box-shadow:0 14px 34px #000b;position:relative;z-index:2}
+.card:focus-visible strong{color:#ffd45c}
+.shelf-row{padding:12px 10px 20px;margin:-10px -10px 0;scroll-padding-inline:10px}
+.filters button:focus-visible,.languages button:focus-visible,.organize:focus-visible,nav a:focus-visible,.spotlight .primary:focus-visible{outline:4px solid #ffd45c;outline-offset:2px}
+.filters button:focus-visible,.languages button:focus-visible,.organize:focus-visible{transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){.thumb,.card:focus-visible .thumb,.filters button:focus-visible{transition:none;transform:none}}
