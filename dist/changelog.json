@@ -1,6 +1,13 @@
 {
   "web": [
     {
+      "version": "1.17.1",
+      "date": "2026-12-13",
+      "changes": [
+        "Back while a video is playing now only closes the video, and never takes a second step at the same time."
+      ]
+    },
+    {
       "version": "1.17.0",
       "date": "2026-12-13",
       "changes": [
@@ -177,6 +184,13 @@
     }
   ],
   "android": [
+    {
+      "version": "1.6.1",
+      "date": "2026-12-13",
+      "changes": [
+        "Back during a video no longer closes the app. The app exits only when you press Back on the top of the home page twice."
+      ]
+    },
     {
       "version": "1.6.0",
       "date": "2026-12-13",

@@ -272,7 +272,10 @@ public final class TvActivity extends Activity {
         browser.evaluateJavascript("(function(){if(window.strandBack)return window.strandBack();var d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()", closed -> {
             if ("true".equals(closed)) return;
             // Strand TV's own pages step back through strandBack(); only a page outside it uses WebView history.
-            if (!isStrandPage(browser.getUrl()) && browser.canGoBack()) browser.goBack(); else finish();
+            if (!isStrandPage(browser.getUrl()) && browser.canGoBack()) { browser.goBack(); return; }
+            // Exit only when the page said "false" (nothing left to step back). An error or no answer must never close the app.
+            if ("false".equals(closed) || !isStrandPage(browser.getUrl())) finish();
+            else Toast.makeText(this, "Press Back again to exit", Toast.LENGTH_SHORT).show();
         });
     }
     @Override protected void onPause() { browser.onPause(); super.onPause(); }
