@@ -28,6 +28,14 @@ for (const [pattern, replacement] of swaps) {
 }
 writeFileSync(indexPath, html);
 
+// Download buttons must offer the staging app, never the production APK.
+for (const file of ['index.html', 'install.js', 'releases.js']) {
+  const path = join(dir, file);
+  const text = readFileSync(path, 'utf8');
+  if (!text.includes('strand-tv.apk')) throw Error(file + ' no longer links to the APK; update stage-site.mjs');
+  writeFileSync(path, text.replaceAll('strand-tv.apk', 'strand-tv-staging.apk'));
+}
+
 // Staging never reuses production Firebase, sign-in relay or API keys: it starts from a clean config.
 const overlay = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'staging-overlay.js'), 'utf8');
 writeFileSync(join(dir, 'config.js'), readFileSync(join(dir, 'config.js'), 'utf8') + '\n' + overlay);
