@@ -96,3 +96,12 @@ The single-document limit is 1 MiB. Firestore's free allowance includes 1 GiB st
 ## Verification beyond CI
 
 CI checks web script syntax and builds and lints Android. Test Studio CRUD, a stale local catalogue, YouTube autofill, focus after closing a player, external handoff, interrupted network access and real-device APK installation separately. The [project memory](PROJECT-MEMORY.md) assigns the outstanding tests and future features; the [release guide](RELEASE.md) covers production configuration and recovery.
+
+## Live video stats (Firestore `stats/current`)
+
+The Latest and Most watched shelves rank by publish date and view count. `dist/kids-stats.js` is the bundled fallback; fresher numbers live in Firestore so they update without a release.
+
+- `.github/workflows/stats.yml` runs daily (and on demand from the Actions tab). It runs `scripts/fetch-stats.mjs --slow` over every title, then `scripts/publish-stats.mjs` writes one document, `stats/current` (`json`, `count`, `updatedAt`).
+- Add a repository secret **`FIREBASE_SERVICE_ACCOUNT`**: Firebase console → Project settings → Service accounts → Generate new private key, and paste the whole JSON. The service account needs the *Cloud Datastore User* role. Without the secret the job skips publishing.
+- Publish the updated `firestore.rules` (public read of `stats/*`, no client writes).
+- The app (`Shelves.loadLive`) reads the document through the Firestore REST API with the web config's key, caches it for six hours, ignores malformed entries and falls back to the bundled file when offline or when Firebase is not configured. Staging has no Firebase, so it always uses the bundled stats.

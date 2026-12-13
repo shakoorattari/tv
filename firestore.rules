@@ -9,6 +9,12 @@ service cloud.firestore {
         && request.resource.data.categories is list
         && request.resource.data.videos is list;
     }
+    // Live video stats (publish dates and view counts) for the Latest and Most watched shelves.
+    // Anyone may read; only the scheduled job writes, through a service account that bypasses these rules.
+    match /stats/{doc} {
+      allow get: if true;
+      allow write: if false;
+    }
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
     }

@@ -1,0 +1,32 @@
+name: Refresh video stats
+
+# Re-reads publish dates and view counts for every title and writes them to Firestore (stats/current),
+# which the app reads live. Needs the repository secret FIREBASE_SERVICE_ACCOUNT; without it the job
+# still checks that the stats can be refreshed and skips the publish.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh every title
+        run: node scripts/fetch-stats.mjs --slow
+      - name: Publish to Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/publish-stats.mjs

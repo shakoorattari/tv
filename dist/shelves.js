@@ -4,6 +4,7 @@
 const Shelves = (() => {
   const KEY = 'strand.shelves.v1';
   const SECTIONS = [
+    {id: 'recent', label: 'Continue watching', icon: '▶️', hint: 'Videos you watched lately, on this device'},
     {id: 'latest', label: 'Latest videos', icon: '🆕', hint: 'Newest uploads from every channel'},
     {id: 'popular', label: 'Most watched', icon: '🔥', hint: 'Favourites with the most views'},
     {id: 'picks', label: 'Today’s picks', icon: '🎲', hint: 'A fresh mix every day'},
@@ -15,7 +16,35 @@ const Shelves = (() => {
   const LANGUAGES = [['', 'All'], ['Urdu', 'Urdu'], ['English', 'English'], ['Arabic', 'العربية']];
   const ROW = 14, PER_CATEGORY = 3, FRESH_DAYS = 14;
 
-  const stats = id => (typeof kidsStats === 'object' && kidsStats[id]) || null;
+  // Bundled stats are the fallback; fresher ones published to Firestore by the scheduled job win per title.
+  let live = {};
+  const stats = id => live[id] || (typeof kidsStats === 'object' && kidsStats[id]) || null;
+  const LIVE_KEY = 'strand.stats.v1', LIVE_TTL = 6 * 36e5;
+  const valid = ([date, views]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(views) && views >= 0;
+  const accept = data => {
+    const next = {};
+    if (data && typeof data === 'object') for (const [id, v] of Object.entries(data)) if (/^[\w-]{11}$/.test(id) && Array.isArray(v) && valid(v)) next[id] = [v[0], v[1]];
+    return next;
+  };
+  // Resolves true when newer stats were applied, so the caller can redraw.
+  async function loadLive(config) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIVE_KEY));
+      if (saved && Date.now() - saved.at < LIVE_TTL) { live = accept(saved.data); return false; }
+      if (saved) live = accept(saved.data);
+    } catch {}
+    if (!config?.projectId || !config?.apiKey || !navigator.onLine) return Object.keys(live).length > 0;
+    try {
+      const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(config.projectId) + '/databases/(default)/documents/stats/current?key=' + encodeURIComponent(config.apiKey);
+      const res = await fetch(url, {signal: AbortSignal.timeout(10000), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!res.ok) return false;
+      const data = accept(JSON.parse((await res.json()).fields?.json?.stringValue || '{}'));
+      if (!Object.keys(data).length) return false;
+      live = data;
+      try { localStorage.setItem(LIVE_KEY, JSON.stringify({at: Date.now(), data})); } catch {}
+      return true;
+    } catch { return false; }
+  }
   const day = iso => Date.parse(iso + 'T00:00:00Z');
 
   function read() {
@@ -39,7 +68,30 @@ const Shelves = (() => {
 
   // Saved order first, anything new after it in its default order.
   const ordered = (all, order) => [...order.filter(x => all.includes(x)), ...all.filter(x => !order.includes(x))];
-  const sectionIds = () => ordered(SECTIONS.map(s => s.id), prefs.sections.order);
+  const sectionIds = () => {
+    const ids = ordered(SECTIONS.map(s => s.id), prefs.sections.order);
+    // "Continue watching" leads until the family moves it themselves.
+    return prefs.sections.order.includes('recent') ? ids : ['recent', ...ids.filter(id => id !== 'recent')];
+  };
+
+  // Recently started videos, newest first. Kept per device (and per staging/production, via the storage prefix).
+  const HISTORY = 'strand.recent.v1', HISTORY_MAX = 20;
+  const history = () => {
+    try { const list = JSON.parse(localStorage.getItem(HISTORY)); return Array.isArray(list) ? list.filter(x => typeof x === 'string') : []; } catch { return []; }
+  };
+  function recordWatched(id) {
+    if (typeof id !== 'string' || !id) return;
+    try { localStorage.setItem(HISTORY, JSON.stringify([id, ...history().filter(x => x !== id)].slice(0, HISTORY_MAX))); } catch {}
+  }
+  function clearHistory() { try { localStorage.removeItem(HISTORY); } catch {} }
+
+  // Every word typed must appear in the title, category or description.
+  function matches(video, query) {
+    const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const text = [video.title, video.category, video.description].join(' ').toLowerCase();
+    return words.every(w => text.includes(w));
+  }
 
   // Spread a ranked list over categories so one channel can't fill a whole row.
   function spread(ranked, limit = ROW) {
@@ -61,6 +113,10 @@ const Shelves = (() => {
   }
 
   function pick(section, titles, today) {
+    if (section.id === 'recent') {
+      const byId = new Map(titles.map(v => [v.id, v]));
+      return history().map(id => byId.get(id)).filter(Boolean).slice(0, ROW);
+    }
     const withStats = titles.filter(v => stats(v.id));
     if (section.id === 'latest') {
       return spread(withStats.sort((a, b) => day(stats(b.id)[0]) - day(stats(a.id)[0]) || stats(b.id)[1] - stats(a.id)[1]));
@@ -81,14 +137,15 @@ const Shelves = (() => {
     return sectionIds().filter(id => !prefs.sections.hidden.includes(id)).map(id => {
       const section = SECTIONS.find(s => s.id === id);
       const videos = pick(section, pool, today);
-      if (videos.length < 3) return '';
+      if (videos.length < (id === 'recent' ? 1 : 3)) return '';
       const cards = videos.map(v => {
         const markup = card(v);
         const fresh = id === 'latest' && stats(v.id) && now - day(stats(v.id)[0]) < FRESH_DAYS * 864e5;
         return '<div class="shelf-item">' + (fresh ? markup.replace('<span class="tag">', '<span class="new-badge">NEW</span><span class="tag">') : markup) + '</div>';
       }).join('');
       return '<section class="shelf" aria-labelledby="shelf-' + esc(id) + '"><div class="bar"><h2 id="shelf-' + esc(id) + '"><span aria-hidden="true">' +
-        section.icon + '</span> ' + esc(section.label) + '</h2></div><div class="shelf-row" role="list" tabindex="-1">' + cards + '</div></section>';
+        section.icon + '</span> ' + esc(section.label) + '</h2>' +
+        (id === 'recent' ? '<button class="shelf-clear" data-clear-recent title="Clear this row">Clear</button>' : '') + '</div><div class="shelf-row" role="list" tabindex="-1">' + cards + '</div></section>';
     }).join('');
   }
 
@@ -161,5 +218,5 @@ const Shelves = (() => {
     });
   }
 
-  return {html, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
+  return {html, loadLive, recordWatched, clearHistory, matches, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
 })();
