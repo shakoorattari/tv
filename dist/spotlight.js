@@ -4,7 +4,7 @@
 // (slides, arrows and dots are ordinary focusable buttons, so the app's directional navigation reaches them).
 const Spotlight = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const SLIDES = 7, INTERVAL = 6500;
+  const SLIDES = 7, FRESH_SLIDES = 3, INTERVAL = 6500;
   const state = {picks: null, index: 0, timer: 0, paused: false};
   const SAMPLES = new Set(['spring', 'bunny', 'flower']); // The original demo films aren't part of the kids' spotlight.
   // YouTube's default thumbnail has black bars baked in; the HD one is true 16:9 (older videos fall back on error).
@@ -19,7 +19,16 @@ const Spotlight = (() => {
       if (!shelves.has(v.category)) shelves.set(v.category, []);
       shelves.get(v.category).push(v);
     }
-    const lists = shuffle([...shelves.values()]), picks = [];
+    // The first slides are the newest uploads (one per channel), so a kid opening the app sees what's new first.
+    const stats = typeof kidsStats === 'object' ? kidsStats : {};
+    const newest = [...shelves.values()].flat().filter(v => stats[v.id]).sort((a, b) => stats[b.id][0].localeCompare(stats[a.id][0]));
+    const picks = [], seen = new Set();
+    for (const v of newest) {
+      if (picks.length >= FRESH_SLIDES) break;
+      if (!seen.has(v.category)) { seen.add(v.category); picks.push(v); }
+    }
+    for (const v of picks) shelves.get(v.category).splice(shelves.get(v.category).indexOf(v), 1);
+    const lists = shuffle([...shelves.values()]);
     while (picks.length < SLIDES && lists.some(l => l.length)) for (const l of lists) if (l.length && picks.length < SLIDES) picks.push(l.shift());
     return picks;
   }

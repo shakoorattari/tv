@@ -31,6 +31,17 @@ for (const v of catalog.filter(v => /^(Urdu|English|Arabic) · /.test(v.descript
   if (!LANGUAGES.has(v.description.split(' · ')[0])) errors.push(`${v.id}: unknown language tag`);
 }
 
+// Stats power the Latest and Most watched shelves: every entry must belong to a catalogue title and be well formed.
+const stats = vm.runInNewContext(readFileSync(new URL('../dist/kids-stats.js', import.meta.url), 'utf8') + '\nkidsStats');
+const youtube = catalog.map(v => v.url.match(/[?&]v=([\w-]{11})/)?.[1]).filter(Boolean);
+for (const [id, entry] of Object.entries(stats)) {
+  if (!youtube.includes(id)) errors.push(`kids-stats.js: ${id} is not a YouTube title in the catalogue`);
+  else if (!Array.isArray(entry) || !/^\d{4}-\d\d-\d\d$/.test(entry[0]) || !Number.isInteger(entry[1]) || entry[1] < 0) errors.push(`kids-stats.js: bad entry for ${id}`);
+  else if (Date.parse(entry[0]) > Date.now() + 864e5) errors.push(`kids-stats.js: ${id} is dated in the future (${entry[0]})`);
+}
+const covered = youtube.filter(id => stats[id]).length;
+if (covered < youtube.length * 0.9) errors.push(`kids-stats.js covers only ${covered} of ${youtube.length} titles; run node scripts/fetch-stats.mjs --missing`);
+
 if (process.argv.includes('--online')) {
   const watch = catalog.filter(v => /watch\?v=|\.mp4$/.test(v.url));
   let next = 0;
