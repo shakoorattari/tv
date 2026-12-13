@@ -602,7 +602,22 @@ window.addEventListener('storage',event=>{
  library=inPersonal()?personalLibrary:sharedLibrary;
  render();
 });
-window.strandBack=()=>{if(StrandPlayer.isOpen()){StrandPlayer.close();return true}if(modal.open){modal.close();return true}return false};
+// Back on a TV remote steps out one level at a time instead of closing the app: player, dialog, other pages,
+// filters, scroll position, and only then (after a second press) the app itself.
+const heroButton=()=>main.querySelector('.spotlight .slide.on .primary');
+const focusTop=()=>(heroButton()||main.querySelector('[data-play]')||document.querySelector('nav a'))?.focus({preventScroll:true});
+let exitArmed=0;
+window.strandBack=()=>{
+ if(StrandPlayer.isOpen()){StrandPlayer.close();return true}
+ if(modal.open){modal.close();return true}
+ if(['studio','library','offline','about'].includes(location.hash.slice(1))){location.hash='#home';return true}
+ if(filter||Shelves.language){filter='';Shelves.setLanguage('');render();window.scrollTo(0,0);focusTop();return true}
+ if(window.scrollY>40){window.scrollTo(0,0);focusTop();return true}
+ if(Date.now()-exitArmed<2500)return false;
+ exitArmed=Date.now();notice('Press Back again to exit');return true;
+};
+// In the Android TV app, start on the first thing to watch so OK plays it straight away.
+if(/StrandTVApp\//.test(navigator.userAgent))document.addEventListener('strand:welcome-done',()=>{if(location.hash.length<2||location.hash==='#home')focusTop()});
 // Apps and TV tabs stay open for days, so a deploy would otherwise never reach them.
 function watchForUpdates(){
  let offered=false;
@@ -628,14 +643,14 @@ document.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp',
  const offlineControl=active.id==='offline-auto'||(active.id==='offline-limit'&&['ArrowUp','ArrowDown'].includes(e.key));
  if(!offlineControl&&['INPUT','SELECT','VIDEO','IFRAME','TEXTAREA'].includes(active.tagName))return;
  const scope=document.getElementById('fs-player')||(modal.open?modal:document);
- const items=[...scope.querySelectorAll('a[href],button:not(:disabled),input,select,iframe,video,[tabindex="0"]')].filter(n=>n.tabIndex>=0&&(n===active||n.getAttribute('aria-disabled')!=='true')&&!n.closest('[inert]')&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');
+ const items=[...scope.querySelectorAll('a[href],button:not(:disabled),input,select,iframe,video,[tabindex="0"]')].filter(n=>n.tabIndex>=0&&!n.matches('.dot,.slide-arrow')&&(n===active||n.getAttribute('aria-disabled')!=='true')&&!n.closest('[inert]')&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');
  const a=document.activeElement;if(!items.includes(a)){e.preventDefault();items[0]?.focus();return}
  const center=n=>{const r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},[x,y]=center(a),horizontal=['ArrowLeft','ArrowRight'].includes(e.key),sign=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
  // Cross-axis distance is measured to the target's edges so wide targets (the seek bar) count as straight ahead.
- const opts=items.filter(n=>n!==a).map(n=>{const [i,j]=center(n),r=n.getBoundingClientRect(),d=(horizontal?i-x:j-y)*sign,c=horizontal?Math.max(0,r.top-y,y-r.bottom):Math.max(0,r.left-x,x-r.right);return {n,d,c,score:d+4*c}}).filter(o=>o.d>2&&o.c<o.d*2).sort((a,b)=>a.score-b.score);
+ const opts=items.filter(n=>n!==a).map(n=>{const [i,j]=center(n),r=n.getBoundingClientRect(),d=(horizontal?i-x:j-y)*sign,c=horizontal||n.matches('.spotlight .primary')?(horizontal?Math.max(0,r.top-y,y-r.bottom):0):Math.max(0,r.left-x,x-r.right);return {n,d,c,score:d+4*c}}).filter(o=>o.d>2&&o.c<o.d*2).sort((a,b)=>a.score-b.score);
  // Left/Right stays on the same row when it can, even if something on the next row is closer.
  const row=a.getBoundingClientRect(),same=horizontal&&opts.find(o=>{const r=o.n.getBoundingClientRect();return r.top<row.bottom&&r.bottom>row.top});
- const pick=same||opts[0];if(pick){e.preventDefault();pick.n.focus()}});
+ const pick=same||opts[0];if(pick){e.preventDefault();pick.n.focus({preventScroll:true});pick.n.scrollIntoView({block:horizontal?'nearest':'center',inline:horizontal?'center':'nearest'})}});
 render();
 Releases.footer();Releases.announce();AppInstall.banner();
 offlineAction();

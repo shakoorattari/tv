@@ -89,6 +89,13 @@ const Spotlight = (() => {
     dots.forEach(d => d.onclick = () => { go(Number(d.dataset.dot)); play(); });
     el.addEventListener('pointerenter', e => e.pointerType === 'mouse' && hold(true));
     el.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hold(false));
+    // On the hero's Watch button, Left and Right flip slides, so a remote needs no extra stops on tiny arrows and dots.
+    el.addEventListener('keydown', e => {
+      if (!e.target.matches('.primary') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault(); e.stopPropagation();
+      go(state.index + (e.key === 'ArrowLeft' ? -1 : 1));
+      el.querySelector('.slide.on .primary')?.focus({preventScroll: true});
+    });
     el.addEventListener('focusin', () => hold(true));
     el.addEventListener('focusout', () => hold(false));
     let startX = null;
@@ -137,7 +144,10 @@ const Spotlight = (() => {
 
   // Welcome screen, once per browser session; any tap or key skips it.
   function splash() {
-    try { if (sessionStorage.getItem('strand.splash')) return; sessionStorage.setItem('strand.splash', '1'); } catch {}
+    try {
+      if (sessionStorage.getItem('strand.splash')) { setTimeout(() => document.dispatchEvent(new Event('strand:welcome-done')), 300); return; }
+      sessionStorage.setItem('strand.splash', '1');
+    } catch {}
     const el = document.createElement('div');
     el.id = 'splash';
     el.setAttribute('role', 'presentation');
@@ -150,7 +160,7 @@ const Spotlight = (() => {
       if (done) return; done = true;
       removeEventListener('keydown', close, true);
       el.classList.add('leaving');
-      setTimeout(() => el.remove(), reduce.matches ? 0 : 450);
+      setTimeout(() => { el.remove(); document.dispatchEvent(new Event('strand:welcome-done')); }, reduce.matches ? 0 : 450);
     };
     el.addEventListener('pointerdown', close);
     addEventListener('keydown', close, true);

@@ -242,7 +242,8 @@ public final class TvActivity extends Activity {
         if (fullscreen != null) { leaveFullscreen(); return; }
         browser.evaluateJavascript("(function(){if(window.strandBack)return window.strandBack();var d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()", closed -> {
             if ("true".equals(closed)) return;
-            if (browser.canGoBack()) browser.goBack(); else finish();
+            // Strand TV's own pages step back through strandBack(); only a page outside it uses WebView history.
+            if (!isStrandPage(browser.getUrl()) && browser.canGoBack()) browser.goBack(); else finish();
         });
     }
     @Override protected void onPause() { browser.onPause(); super.onPause(); }
