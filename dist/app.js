@@ -623,7 +623,7 @@ const heroButton=()=>main.querySelector('.spotlight .slide.on .primary');
 const focusTop=()=>(heroButton()||main.querySelector('[data-play]')||document.querySelector('nav a'))?.focus({preventScroll:true});
 let exitArmed=0;
 window.strandBack=()=>{
- if(StrandPlayer.isOpen()){StrandPlayer.close();return true}
+ if(StrandPlayer.isOpen()){try{StrandPlayer.close()}catch(e){console.error(e)}return true}
  if(modal.open){modal.close();return true}
  if(['studio','library','offline','about'].includes(location.hash.slice(1))){location.hash='#home';return true}
  if(filter||query||Shelves.language){filter='';query='';Shelves.setLanguage('');render();window.scrollTo(0,0);focusTop();return true}
