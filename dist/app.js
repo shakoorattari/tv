@@ -650,6 +650,7 @@ function watchForUpdates(){
  setTimeout(check,60e3);setInterval(check,15*60e3);document.addEventListener('visibilitychange',()=>check(true));
 }
 if(window.STRAND_BUILD)watchForUpdates();
+if(window.STRAND_FIREBASE)Shelves.loadLive(window.STRAND_FIREBASE).then(changed=>{if(changed&&!StrandPlayer.isOpen()&&!modal.open&&page==='home'&&!query)render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)offlineAction()});
 for(const event of ['online','offline'])window.addEventListener(event,()=>{if(location.hash==='#offline')offlinePage();else if(['','#home','#library'].includes(location.hash))render()});
 window.addEventListener('online',savePendingThumbnails);
