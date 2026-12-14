@@ -146,7 +146,7 @@ const Community = (() => {
         '<p class="err" id="admin-error" role="alert"></p><div class="admin-layout"><div>' +
         section('announcements', 'Announcements', 'Add announcement', 'Everyone sees these on Discover.') +
         section('events', 'Events', 'Add event', 'Date, place and details, shown on Discover.') +
-        section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. Status refreshes every 10 minutes.') +
+        section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. Status refreshes every 10 minutes. Some broadcasters stream from a separate channel: for Madani Channel add @MadaniChannelUrduLive, not the main channel.') +
         '</div><aside class="admin-chat" aria-labelledby="chat-heading"><h2 id="chat-heading">Admin chat</h2><p class="muted">Tell the other admins what you changed. Only admins can read this.</p>' +
         '<ol id="chat-log" tabindex="0" aria-live="polite"></ol><form id="chat-form"><input name="text" maxlength="500" required autocomplete="off" aria-label="Message" placeholder="I changed…"><button class="primary">Send</button></form></aside></div></div>';
     }

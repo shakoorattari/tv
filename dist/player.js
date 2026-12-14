@@ -490,9 +490,10 @@ const StrandPlayer = (() => {
       const text = code === 101 || code === 150 ? 'The owner doesn’t allow this video to be played outside YouTube.'
         : code === 100 ? 'This video is private or no longer available.'
         : code === 'offline' ? 'YouTube couldn’t be reached. Check the internet connection.'
-        : 'Something went wrong while loading this video.';
+        : 'Something went wrong while loading this video.' + (typeof code === 'number' ? ' (YouTube error ' + code + ')' : '');
+      const fallback = item.live ? [['Open on YouTube ↗', item.url]] : [];
       panel({art: item.poster, kicker: 'Can’t play this video', title: item.title, text, countdown: next < 0 ? null : next,
-        actions: next < 0 ? [['Try again', () => load(index)], ['Close', close]] : [['Play next', () => load(next)], ['Close', close]]});
+        actions: next < 0 ? [['Try again', () => load(index)], ...fallback, ['Close', close]] : [['Play next', () => load(next)], ['Close', close]]});
     }
 
     function saveResume() {
