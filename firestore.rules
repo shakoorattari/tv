@@ -15,6 +15,20 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() <= 50;
     }
+    // The shared catalogue's layers (see dist/catalog.js). Everyone reads them. Panel admins write their changes
+    // (overrides) and the channel subscriptions; only the hourly sync job writes the imported uploads (feed).
+    match /catalog/{name} {
+      allow get: if name in ['overrides', 'channels', 'feed'];
+      allow create, update: if isPanelAdmin() && (
+        (name == 'overrides'
+          && request.resource.data.keys().hasOnly(['videos', 'hidden', 'categories'])
+          && request.resource.data.videos is map
+          && request.resource.data.hidden is list && request.resource.data.hidden.size() <= 5000
+          && request.resource.data.categories is map)
+        || (name == 'channels'
+          && request.resource.data.keys().hasOnly(['items'])
+          && request.resource.data.items is list && request.resource.data.items.size() <= 100));
+    }
     // Admin-only chat. Messages cannot be edited or deleted from the app, and cannot be sent as someone else.
     match /adminChat/{message} {
       allow read: if isPanelAdmin();

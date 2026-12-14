@@ -152,7 +152,7 @@ const Spotlight = (() => {
     el.id = 'splash';
     el.setAttribute('role', 'presentation');
     el.innerHTML = '<div class="splash-sky" aria-hidden="true">' + ['🎈', 'بسم الله', '🌙', 'الحمد لله', '✨', '🌟', 'ما شاء الله', '🎈', 'سبحان الله', '⭐'].map(s => '<span' + (/[\u0600-\u06FF]/.test(s) ? ' class="word" lang="ar"' : '') + '>' + s + '</span>').join('') + '</div>' +
-      '<div class="splash-card"><div class="splash-logo">≋</div><div class="splash-name">Strand <small>TV</small></div>' +
+      '<div class="splash-card"><img class="splash-logo" src="./icons/icon.svg" alt=""><div class="splash-name">Strand <small>TV</small></div>' +
       '<p class="splash-hello" lang="ar" dir="rtl">السلام عليكم ورحمة الله وبركاته</p><p class="splash-sub">Welcome! Let’s watch, learn and have fun</p><div class="splash-bar"><i></i></div></div>';
     document.body.append(el);
     let done = false;

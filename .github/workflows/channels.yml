@@ -1,0 +1,30 @@
+name: Sync subscribed channels
+
+# Hourly: imports new uploads from the channels subscribed in the admin panel (Firestore catalog/channels) into
+# catalog/feed, which every device shows. Uses public channel feeds and oEmbed, so no YouTube API quota.
+# Needs the FIREBASE_SERVICE_ACCOUNT secret.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-channels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Import new uploads
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/sync-channels.mjs
