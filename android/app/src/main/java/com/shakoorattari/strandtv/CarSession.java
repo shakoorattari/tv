@@ -53,6 +53,7 @@ final class CarSession {
             @Override public void onFastForward() { send("forward", 0); }
             @Override public void onRewind() { send("rewind", 0); }
             @Override public void onSeekTo(long position) { send("seek", position / 1000.0); }
+            @Override public void onPlayFromSearch(String query, android.os.Bundle extras) { send("play", 0); }
             @Override public void onPlayFromMediaId(String id, android.os.Bundle extras) { send("play", 0); }
         });
         session.setPlaybackState(state(PlaybackState.STATE_NONE, 0, false, false));
