@@ -54,12 +54,14 @@ public final class TvActivity extends Activity {
     private View fullscreen;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private Updater updater;
+    private static TvActivity current;
     private CancellationSignal googleRequest;
     private final CarSession.Commands carCommands = (name, value) -> runOnUiThread(() -> { browser.onResume(); browser.evaluateJavascript(
         "window.strandMediaCommand&&window.strandMediaCommand(" + JSONObject.quote(name) + "," + value + ")", null); });
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         screen = new FrameLayout(this);
         screen.setBackgroundColor(0xFF0C1417);
         browser = new WebView(this);
@@ -266,6 +268,22 @@ public final class TvActivity extends Activity {
         return true;
     }
 
+    static TvActivity live() { return current != null && !current.isDestroyed() ? current : null; }
+
+    WebView browserView() { return browser; }
+
+    /** The car screen borrows the page to draw it on the car display; the phone shows black until it is returned. */
+    void lendBrowser(FrameLayout target) {
+        screen.removeView(browser);
+        target.addView(browser, 0, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
+    void returnBrowser() {
+        if (browser.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) browser.getParent()).removeView(browser);
+        screen.addView(browser, 0);
+        browser.requestFocus();
+    }
+
     private void leaveFullscreen() {
         if (fullscreen == null) return;
         screen.removeView(fullscreen);
@@ -299,9 +317,10 @@ public final class TvActivity extends Activity {
     @Override protected void onDestroy() {
         if (googleRequest != null) googleRequest.cancel();
         CarSession.get(this).detach(carCommands);
+        if (current == this) current = null;
         updater.close();
         leaveFullscreen();
-        screen.removeView(browser);
+        if (browser.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) browser.getParent()).removeView(browser);
         browser.destroy();
         super.onDestroy();
     }

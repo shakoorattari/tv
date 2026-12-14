@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <application android:label="${appLabel}" android:icon="@drawable/icon" android:banner="@drawable/banner"
@@ -30,6 +34,14 @@
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
         <service android:name=".AutoService" android:exported="true">
             <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
+        </service>
+        <!-- Sideloaded car video: registers as a navigation app to get a drawing surface, and only draws while parked. -->
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1"/>
+        <service android:name=".CarVideoService" android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService"/>
+                <category android:name="androidx.car.app.category.NAVIGATION"/>
+            </intent-filter>
         </service>
         <provider android:name=".ApkProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true"/>

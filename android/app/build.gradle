@@ -13,6 +13,8 @@ if (googleClientId && !(googleClientId ==~ /[A-Za-z0-9-]+[.]apps[.]googleusercon
 
 // -PstrandEnv=staging builds a separate app that tests the /tv/staging/ site and never touches production.
 def isStaging = (findProperty('strandEnv') ?: 'production') == 'staging'
+// Test builds only: -PallowVideoWhileMoving=true skips the parked-only check for car video. Never set in CI or releases.
+def allowVideoWhileMoving = (findProperty('allowVideoWhileMoving') ?: 'false') == 'true'
 def appPath = isStaging ? '/tv/staging/' : '/tv/'
 
 android {
@@ -28,6 +30,7 @@ android {
         targetSdk 35
         versionCode Integer.parseInt(System.getenv('STRAND_VERSION_CODE') ?: '1')
         versionName changelog.android[0].version
+        buildConfigField 'boolean', 'ALLOW_VIDEO_WHILE_MOVING', allowVideoWhileMoving.toString()
         buildConfigField 'String', 'APP_PATH', '"' + appPath + '"'
         buildConfigField 'String', 'VERSION_URL', '"https://shakoorattari.com' + appPath + 'version.json"'
         buildConfigField 'String', 'APK_URL', '"https://shakoorattari.com' + appPath + (isStaging ? 'strand-tv-staging.apk' : 'strand-tv.apk') + '"'
@@ -56,5 +59,6 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.car.app:app:1.4.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 }

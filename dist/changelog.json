@@ -202,6 +202,7 @@
       "version": "1.7.0",
       "date": "2026-12-14",
       "changes": [
+        "Android Auto video (sideloaded builds): pick a video on the phone and Strand TV draws it on the car display, only while parked. It stays locked without location permission and a GPS fix.",
         "Android Auto: Strand TV now appears as a media app with now-playing artwork and controls. Sound plays through the car; video stays on the phone.",
         "The app can now be installed on phones as well as TVs, and audio keeps playing with the screen off."
       ]

@@ -63,6 +63,9 @@ final class CarSession {
 
     boolean isPlaying() { return playing; }
 
+    /** Used by the car video screen's buttons. */
+    void command(String name, double value) { send(name, value); }
+
     void attach(Commands next) { commands = next; }
 
     void detach(Commands owner) { if (commands == owner) commands = null; }
