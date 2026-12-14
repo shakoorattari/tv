@@ -36,7 +36,7 @@ jobs:
         run: |
           set -eu
           for script in dist/*.js worker/*.mjs scripts/staging-overlay.js scripts/stage-site.mjs; do node --check "$script"; done
-          node --test scripts/device-auth.test.mjs scripts/care.test.mjs scripts/community.test.mjs scripts/live.test.mjs
+          node --test scripts/device-auth.test.mjs scripts/care.test.mjs scripts/community.test.mjs scripts/live.test.mjs scripts/catalog.test.mjs scripts/channels.test.mjs
           node scripts/check-catalog.mjs
           mkdir -p _site
           cp dist/*.html dist/*.js dist/*.css dist/*.json _site/

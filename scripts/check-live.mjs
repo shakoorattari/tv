@@ -6,19 +6,8 @@
 import {pathToFileURL} from 'node:url';
 import {accessToken, serviceAccount} from './google-auth.mjs';
 
-// Turns a Firestore REST value into plain JSON.
-export function decode(value) {
-  if (!value || typeof value !== 'object') return null;
-  if ('stringValue' in value) return value.stringValue;
-  if ('integerValue' in value) return Number(value.integerValue);
-  if ('doubleValue' in value) return value.doubleValue;
-  if ('booleanValue' in value) return value.booleanValue;
-  if ('nullValue' in value) return null;
-  if ('timestampValue' in value) return value.timestampValue;
-  if ('arrayValue' in value) return (value.arrayValue.values || []).map(decode);
-  if ('mapValue' in value) return Object.fromEntries(Object.entries(value.mapValue.fields || {}).map(([k, v]) => [k, decode(v)]));
-  return null;
-}
+export {decode} from './firestore.mjs';
+import {decode} from './firestore.mjs';
 
 // The first candidate YouTube reports as live, in the order given (a pinned video first).
 export function pickLive(candidates, videos) {

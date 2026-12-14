@@ -104,15 +104,32 @@ const Community = (() => {
     if (!document.getElementById('admin-page')) {
       const section = (kind, title, add, hint) => '<div class="bar"><h2>' + title + '</h2><button data-admin="edit" data-kind="' + kind + '">' + add + '</button></div>' +
         '<p class="muted">' + hint + '</p><div id="admin-' + kind + '"></div>';
+      const tabs = [['community', 'Community'], ['videos', 'Videos'], ['categories', 'Categories'], ['channels', 'Channels']];
       main.innerHTML = '<div id="admin-page"><section class="page"><div class="eyebrow">Admins only</div><h1>Admin panel</h1></section>' +
-        '<p class="err" id="admin-error" role="alert"></p><div class="admin-layout"><div>' +
+        '<div class="admin-tabs" role="tablist" aria-label="Admin sections">' + tabs.map(([id, label]) =>
+          '<button role="tab" data-admin="tab" data-kind="' + id + '" aria-selected="' + (tab === id) + '">' + label + '</button>').join('') + '</div>' +
+        '<p class="err" id="admin-error" role="alert"></p><div class="admin-layout"><div><div id="admin-pane-catalog" role="tabpanel"></div><div id="admin-pane-community" role="tabpanel">' +
         section('announcements', 'Announcements', 'Add announcement', 'Everyone sees these on Discover.') +
         section('events', 'Events', 'Add event', 'Date, place and details, shown on Discover.') +
         section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. A scheduled check updates the status every 10 minutes, so a new channel can take that long to show. Some broadcasters stream from a separate channel: for Madani Channel add @MadaniChannelUrduLive, not the main channel.') +
-        '</div><aside class="admin-chat" aria-labelledby="chat-heading"><h2 id="chat-heading">Admin chat</h2><p class="muted">Tell the other admins what you changed. Only admins can read this.</p>' +
+        '</div></div><aside class="admin-chat" aria-labelledby="chat-heading"><h2 id="chat-heading">Admin chat</h2><p class="muted">Tell the other admins what you changed. Only admins can read this.</p>' +
         '<ol id="chat-log" tabindex="0" aria-live="polite"></ol><form id="chat-form"><input name="text" maxlength="500" required autocomplete="off" aria-label="Message" placeholder="I changed…"><button class="primary">Send</button></form></aside></div></div>';
     }
+    showTab();
     paint();
+  }
+
+  // Community holds announcements, events and live channels; the other tabs edit the shared catalogue (admin-catalog.js).
+  let tab = sessionStorage.getItem('strand.admin.tab') || 'community';
+  function showTab(next = tab) {
+    tab = next;
+    try { sessionStorage.setItem('strand.admin.tab', tab); } catch {}
+    document.querySelectorAll('.admin-tabs [data-admin="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.kind === tab)));
+    const community = document.getElementById('admin-pane-community'), catalog = document.getElementById('admin-pane-catalog');
+    if (!community) return;
+    community.hidden = tab !== 'community';
+    catalog.hidden = tab === 'community';
+    if (tab !== 'community') AdminCatalog.render(catalog, tab);
   }
 
   function sendChat(form) {
@@ -181,7 +198,7 @@ const Community = (() => {
     }));
   }
 
-  const action = ({admin: verb, kind, id}) => verb === 'remove' ? remove(kind, id) : edit(kind, id);
+  const action = ({admin: verb, kind, id}) => verb === 'tab' ? showTab(kind) : verb === 'remove' ? remove(kind, id) : edit(kind, id);
 
   // Updates from Firebase
 

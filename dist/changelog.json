@@ -1,6 +1,15 @@
 {
   "web": [
     {
+      "version": "1.22.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Admins now manage the catalogue everyone sees from the Admin panel: add, edit and hide videos, and rename, reorder and hide categories.",
+        "Channel subscriptions are a global setting in the Admin panel. New uploads from those channels reach everyone automatically within an hour.",
+        "New channel uploads appear under Latest videos straight away, and every admin change is noted in the admin chat."
+      ]
+    },
+    {
       "version": "1.21.0",
       "date": "2026-12-14",
       "changes": [
