@@ -1,9 +1,12 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithCredential,signInWithPopup,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,onSnapshot,runTransaction,collection,query,orderBy,limitToLast,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {signInOnPhone} from './device-auth.js';
 
 const empty = {categories: [], videos: []};
+// The only accounts that see the admin panel. firestore.rules enforces the same list; change both together.
+const panelAdmins = ['binmushtaq@gmail.com', 'ali.eliteprofast@gmail.com', 'ai.binmushtaq@gmail.com'];
+const isPanelAdmin = user => Boolean(user?.emailVerified && panelAdmins.includes(user.email?.toLowerCase()));
 const sharedKey = 'strand.shared.v1';
 const personalKey = uid => 'strand.personal.v1.' + uid;
 
@@ -31,12 +34,12 @@ function androidCredential() {
   });
 }
 
-export function connect(config, seed, onChange) {
+export function connect(config, seed, onChange, community) {
   const app = initializeApp(config), auth = getAuth(app), db = getFirestore(app);
   const shared = doc(db, 'library', 'current');
   const personal = uid => doc(db, 'users', uid, 'library', 'current');
   const state = {
-    library: cached(sharedKey, seed), personal: empty, user: null, isAdmin: false,
+    library: cached(sharedKey, seed), personal: empty, user: null, isAdmin: false, isPanelAdmin: false,
     ready: false, cloudError: '', personalError: '',
   };
   const publish = () => onChange({...state});
@@ -46,7 +49,24 @@ export function connect(config, seed, onChange) {
     mutate(next);
     tx.set(ref, next);
   });
-  let stopRole = () => {}, stopPersonal = () => {};
+  let stopRole = () => {}, stopPersonal = () => {}, stopChat = () => {};
+
+  // Announcements, events and live channels are public. They update their own part of the page.
+  const notices = {};
+  for (const name of ['announcements', 'events', 'live']) {
+    onSnapshot(doc(db, 'community', name), {includeMetadataChanges: true}, snap => {
+      if (snap.metadata.fromCache && !snap.exists()) return;
+      notices[name] = snap.data()?.items || [];
+      // Wait for all three, so a partial first load never replaces the copy saved on this device.
+      if (Object.keys(notices).length === 3) community.update(notices);
+    }, () => community.fail(name, 'Community updates are unavailable. Publish the latest firestore.rules.'));
+  }
+  const listenToChat = () => onSnapshot(query(collection(db, 'adminChat'), orderBy('createdAt'), limitToLast(100)), snap => {
+    community.setChat(snap.docs.map(message => {
+      const value = message.data({serverTimestamps: 'estimate'});
+      return {...value, createdAt: value.createdAt?.toDate().toISOString(), mine: value.uid === auth.currentUser?.uid};
+    }));
+  }, () => community.fail('chat', 'Admin chat is unavailable. Publish the latest firestore.rules.'));
 
   onSnapshot(shared, {includeMetadataChanges: true}, snap => {
     if (snap.metadata.fromCache && !snap.exists()) return;
@@ -63,16 +83,20 @@ export function connect(config, seed, onChange) {
   onAuthStateChanged(auth, user => {
     stopRole();
     stopPersonal();
+    stopChat();
+    stopChat = () => {};
     const uid = user?.uid;
     if (state.user && state.user.uid !== uid) {
       try { localStorage.removeItem(personalKey(state.user.uid)); } catch {}
     }
     state.user = user;
     state.isAdmin = false;
+    state.isPanelAdmin = isPanelAdmin(user);
     state.personal = uid ? cached(personalKey(uid), empty) : empty;
     state.personalError = '';
     publish();
     if (!uid) return;
+    if (state.isPanelAdmin) stopChat = listenToChat();
     stopRole = onSnapshot(doc(db, 'admins', uid), snap => {
       if (auth.currentUser?.uid !== uid) return;
       state.isAdmin = snap.exists();
@@ -112,6 +136,14 @@ export function connect(config, seed, onChange) {
     },
     logout: () => signOut(auth),
     save: mutate => save(shared, seed, mutate),
+    saveCommunity: (name, mutate) => save(doc(db, 'community', name), {items: []}, next => mutate(next.items)),
+    sendChat(text) {
+      const user = auth.currentUser;
+      return addDoc(collection(db, 'adminChat'), {
+        uid: user.uid, email: user.email, name: (user.displayName || user.email).slice(0, 100),
+        text: text.slice(0, 500), createdAt: serverTimestamp(),
+      });
+    },
     savePersonal(uid, mutate) {
       if (auth.currentUser?.uid !== uid) throw Error('Sign in to edit your personal library.');
       return save(personal(uid), empty, mutate);

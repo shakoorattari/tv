@@ -23,7 +23,7 @@ function deviceLibrary(){
 let sharedLibrary=window.STRAND_FIREBASE?read('strand.shared.v1',seed):deviceLibrary();
 let personalLibrary={categories:[],videos:[]}, library=sharedLibrary, personalError='';
 let profiles=read(pk,{active:'guest',items:[{id:'guest',name:'Guest'}]});
-let filter='',query='',user=null,isAdmin=false,cloud=null,cloudError='',ready=!window.STRAND_FIREBASE,dialogOrigin=null;
+let filter='',query='',user=null,isAdmin=false,isPanelAdmin=false,cloud=null,cloudError='',ready=!window.STRAND_FIREBASE,dialogOrigin=null;
 const isAndroid=navigator.userAgent.includes('StrandTVAndroid/');
 const downloadLink = document.querySelector('.apk-download');
 if (downloadLink && (isAndroid || AppInstall.apple)) downloadLink.hidden = true;
@@ -127,7 +127,8 @@ function showMoreTitles(through=browseLimit,focus=false){
  }
 }
 function render(){
- const page=['studio','library','offline','about'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ const page=['studio','library','offline','about'].includes(location.hash.slice(1))||(location.hash==='#admin'&&isPanelAdmin)?location.hash.slice(1):'home';
+ $('#admin-link').hidden=!isPanelAdmin;
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page));
  const profile=user||profiles.items.find(p=>p.id===profiles.active)||profiles.items[0];
  const name=profile?.displayName||profile?.name||profile?.email||'Guest';
@@ -137,6 +138,7 @@ function render(){
  if(page==='studio')return Care.pin.unlocked()?studio():lockedStudio();
  if(page==='about')return Releases.page(main);
  if(page==='offline')return offlinePage();
+ if(page==='admin')return Community.adminPage(main);
  const catalog=browseCatalog();
  if(filter&&!catalog.categories.includes(filter))filter='';
  const titles=ChannelFeeds.videos(catalog).filter(v=>!Care.dead.has(v.id));
@@ -157,7 +159,7 @@ function render(){
   pendingChannels.length&&!navigator.onLine?'Connect to the internet to load channel uploads.':'No videos in this collection yet.';
  main.innerHTML=(page==='home'&&first?Spotlight.html(titles,{esc,cover}):'<div class="page"><div class="eyebrow">Strand TV</div><h1>Video library</h1></div>')+
  ([cloudError,inPersonal()?personalError:''].filter(Boolean).map(error=>'<p class="err">'+esc(error)+'</p>').join(''))+
- (page==='home'&&!filter&&!query?Shelves.html(titles,{card:browseCard,esc}):'')+'<div class="bar"><h2>'+ (page==='home'?(query?'Results for “'+esc(query)+'”':filter?ArabicText.category(filter):'Explore the collection'):'Browse by category')+'</h2><span>'+browseResults.length+' titles</span></div>'+searchBar()+Shelves.languageBar(esc)+'<div class="filters-wrap"><div class="filters">'+['',...Shelves.categories(catalog.categories,filter)].map(c=>'<button aria-pressed="'+(filter===c)+'" class="'+(filter===c?'active':'')+'" data-filter="'+esc(c)+'" title="'+esc(c)+'">'+esc(c?ArabicText.category(c):'All titles')+'</button>').join('')+
+ (page==='home'&&!filter&&!query?Community.home()+Shelves.html(titles,{card:browseCard,esc}):'')+'<div class="bar"><h2>'+ (page==='home'?(query?'Results for “'+esc(query)+'”':filter?ArabicText.category(filter):'Explore the collection'):'Browse by category')+'</h2><span>'+browseResults.length+' titles</span></div>'+searchBar()+Shelves.languageBar(esc)+'<div class="filters-wrap"><div class="filters">'+['',...Shelves.categories(catalog.categories,filter)].map(c=>'<button aria-pressed="'+(filter===c)+'" class="'+(filter===c?'active':'')+'" data-filter="'+esc(c)+'" title="'+esc(c)+'">'+esc(c?ArabicText.category(c):'All titles')+'</button>').join('')+
  '</div><button class="organize" data-organize title="Reorder or hide shelves and categories">⚙ Organize'+(Shelves.hiddenCount()?' ('+Shelves.hiddenCount()+' hidden)':'')+'</button></div><div class="grid" id="browse-grid">'+browseResults.slice(0,browseLimit).map(browseCard).join('')+'</div>'+
  (browseResults.length?'<button id="browse-more" aria-controls="browse-grid"'+(browseLimit>=browseResults.length?' hidden':'')+'>Load more titles</button>':'<p class="empty" role="status">'+emptyMessage+'</p>');
  const more=$('#browse-more');
@@ -539,8 +541,8 @@ function edit(type,id){
  if(type==='video'&&viewer===owner())rememberThumbnail(data);
  filter='';});}
 function remove(type,id){const scopeAtOpen=inPersonal();show('Remove '+type,'<form><p>Remove “'+esc(type==='video'?library.videos.find(v=>v.id===id)?.title:type==='profile'?profiles.items.find(p=>p.id===id)?.name:id)+'”?</p><div class="actions"><button>Remove</button></div><p class="err"></p></form>');submit(async()=>{if(type==='profile'){changeProfiles(p=>{if(p.items.length===1)throw Error('Keep at least one viewer profile.');p.items=p.items.filter(v=>v.id!==id);if(p.active===id)p.active=p.items[0].id});return}if(scopeAtOpen!==inPersonal())throw Error('The active library changed. Open the editor again.');await changeLibrary(l=>{if(type==='video')l.videos=l.videos.filter(v=>v.id!==id);else{if(l.channels?.some(c=>c.category===id))throw Error('Unfollow channels in this category first.');if(l.videos.some(v=>v.category===id))throw Error('Move or remove videos in this category first.');l.categories=l.categories.filter(c=>c!==id)}});filter='';});}
-main.onsubmit=e=>{if(e.target.id!=='search-form')return;e.preventDefault();runSearch(new FormData(e.target).get('q'))};
-main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id==='search-clear')return runSearch('');if(b.id==='search-voice')return listen(b);if('clearRecent'in d){Shelves.clearHistory();render();return focusTop()}if(b.id==='browse-more')return showMoreTitles(browseLimit,true);if('organize'in d)return organize(b);if('lang'in d){Shelves.setLanguage(d.lang);render();return document.querySelector('[data-lang="'+d.lang+'"]')?.focus()}if('play'in d)play(d.play,b);if('filter'in d){filter=d.filter;render();[...document.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===filter)?.focus()}if(d.edit)edit(d.edit,d.id);if(d.remove)remove(d.remove,d.id);
+main.onsubmit=e=>{if(e.target.id==='chat-form'){e.preventDefault();return Community.sendChat(e.target)}if(e.target.id!=='search-form')return;e.preventDefault();runSearch(new FormData(e.target).get('q'))};
+main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return Community.watch(d.live);if(d.admin)return Community.action(d);if(b.id==='search-clear')return runSearch('');if(b.id==='search-voice')return listen(b);if('clearRecent'in d){Shelves.clearHistory();render();return focusTop()}if(b.id==='browse-more')return showMoreTitles(browseLimit,true);if('organize'in d)return organize(b);if('lang'in d){Shelves.setLanguage(d.lang);render();return document.querySelector('[data-lang="'+d.lang+'"]')?.focus()}if('play'in d)play(d.play,b);if('filter'in d){filter=d.filter;render();[...document.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===filter)?.focus()}if(d.edit)edit(d.edit,d.id);if(d.remove)remove(d.remove,d.id);
  if(d.offlinePlay)play(d.offlinePlay,b,true);
  if(b.getAttribute('aria-disabled')==='true')return;
  if(d.offlineRemove)offlineAction('remove',d.offlineRemove);
@@ -634,7 +636,7 @@ let exitArmed=0;
 window.strandBack=()=>{
  if(StrandPlayer.isOpen()){try{StrandPlayer.close()}catch(e){console.error(e)}return true}
  if(modal.open){modal.close();return true}
- if(['studio','library','offline','about'].includes(location.hash.slice(1))){location.hash='#home';return true}
+ if(['studio','library','offline','about','admin'].includes(location.hash.slice(1))){location.hash='#home';return true}
  if(filter||query||Shelves.language){filter='';query='';Shelves.setLanguage('');render();window.scrollTo(0,0);focusTop();return true}
  if(window.scrollY>40){window.scrollTo(0,0);focusTop();return true}
  if(Date.now()-exitArmed<2500)return false;
@@ -684,7 +686,8 @@ if(window.STRAND_FIREBASE){
  import('./firebase.js').then(m=>{
   cloud=m.connect(window.STRAND_FIREBASE,seed,state=>{
    const previous=owner();
-   ({user,isAdmin,ready,cloudError,personalError}=state);
+   ({user,isAdmin,isPanelAdmin,ready,cloudError,personalError}=state);
+   Community.setAdmin(isPanelAdmin);
    sharedLibrary=state.library;
    personalLibrary=state.personal;
    library=inPersonal()?personalLibrary:sharedLibrary;
@@ -695,7 +698,8 @@ if(window.STRAND_FIREBASE){
     refreshViewer();
    }
    render();
-  });
+  },Community);
+  Community.connect(cloud);
   render();
  }).catch(()=>{cloudError='Firebase is unavailable. Showing the last shared library on this device.';render()});
 }

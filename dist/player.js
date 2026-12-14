@@ -432,7 +432,7 @@ const StrandPlayer = (() => {
     function handle(event, data) {
       if (event === 'playing' && !started) {
         onPlay?.(item);
-        const at = adapter?.kind === 'frame' ? 0 : Care.resume.get(item.id);
+        const at = adapter?.kind === 'frame' || item.live ? 0 : Care.resume.get(item.id);
         if (at) seekTo(at);
       }
       if (!ui.panel.hidden && event !== 'error') return;
@@ -496,7 +496,7 @@ const StrandPlayer = (() => {
     }
 
     function saveResume() {
-      if (started && adapter?.duration()) Care.resume.save(item.id, adapter.time(), adapter.duration());
+      if (started && !item.live && adapter?.duration()) Care.resume.save(item.id, adapter.time(), adapter.duration());
     }
 
     function updateLater() {

@@ -60,5 +60,5 @@ const ChannelFeeds = (() => {
   const feed=feeds.get(channel.id);
   return feed?.loading?'loading':feed?.error?'error':'';
  }
- return {resolve,refresh,status,videos};
+ return {api,resolve,refresh,status,videos};
 })();

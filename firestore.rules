@@ -1,6 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Admin panel accounts. dist/firebase.js holds the same list; change both together.
+    function isPanelAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['binmushtaq@gmail.com', 'ali.eliteprofast@gmail.com', 'ai.binmushtaq@gmail.com'];
+    }
+    // Announcements, events and live channels: everyone reads, only panel admins write.
+    match /community/{name} {
+      allow get: if name in ['announcements', 'events', 'live'];
+      allow create, update: if name in ['announcements', 'events', 'live'] && isPanelAdmin()
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 50;
+    }
+    // Admin-only chat. Messages cannot be edited or deleted from the app, and cannot be sent as someone else.
+    match /adminChat/{message} {
+      allow read: if isPanelAdmin();
+      allow create: if isPanelAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time;
+    }
     match /users/{uid}/library/current {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid

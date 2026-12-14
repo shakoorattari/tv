@@ -40,6 +40,19 @@ flowchart LR
 
 The Firebase console can create and remove Authentication identities. A future management UI should call a trusted backend using the Firebase Admin SDK for account creation, profile updates, disabling and deletion. That backend must authenticate the requester, verify their management role, protect the last administrator and record the operation. Removing a local viewer profile only affects this browser. [Firebase Admin user management](https://firebase.google.com/docs/auth/admin/manage-users) · [Firebase security rules](https://firebase.google.com/docs/rules/basics)
 
+## Admin panel
+
+The **Admin** button at the top right appears only for the accounts listed in `dist/firebase.js` (`panelAdmins`) after they sign in with a verified email, which Google sign-in provides. `firestore.rules` enforces the same list, so hiding the button is not the protection. To add or remove an admin, change both files (`scripts/community.test.mjs` checks they match) and publish the rules again. These accounts manage announcements, events, live channels and the admin chat. Editing the video catalogue in Studio still needs the `admins/{uid}` record above.
+
+**Publish `firestore.rules`** in the Firebase console after deploying this feature. The deploy workflow does not publish them, and until then the panel reports that changes are refused.
+
+| Record | Contents | Access |
+|---|---|---|
+| `community/announcements`, `community/events`, `community/live` | `items`, up to 50 entries | Everyone reads, panel admins write |
+| `adminChat/{id}` | Sender, text and time | Panel admins read and send. No edits or deletes from the app |
+
+Live detection runs in the browser with `STRAND_YOUTUBE_API_KEY`: 3 quota units per channel per check, at most once every ten minutes per device while Discover or the panel is open. The default daily quota of 10,000 units is shared by all viewers and the channel upload feeds, so watch usage in Google Cloud as the audience grows.
+
 ## Enable Google profiles and sync
 
 Use the same Firebase project for web and Android. Complete the Firebase, authorized domain and Firestore rules setup above, then enable **Google** in Authentication → Sign-in method. Leave Email/Password enabled if Studio administrators use it. Open **Viewer profiles → Continue with Google** to sign in, then open **My library** from the same menu or from Studio. Add categories and videos in Studio. The same account sees those items on other devices. **Import device library** appears in personal Studio when there is a previously edited device catalogue. It merges videos and categories while keeping existing entries with the same ID or URL.
