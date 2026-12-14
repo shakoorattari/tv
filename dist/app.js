@@ -544,7 +544,7 @@ function edit(type,id){
  if(type==='video'&&viewer===owner())rememberThumbnail(data);
  filter='';});}
 function remove(type,id){const scopeAtOpen=inPersonal();show('Remove '+type,'<form><p>Remove “'+esc(type==='video'?library.videos.find(v=>v.id===id)?.title:type==='profile'?profiles.items.find(p=>p.id===id)?.name:id)+'”?</p><div class="actions"><button>Remove</button></div><p class="err"></p></form>');submit(async()=>{if(type==='profile'){changeProfiles(p=>{if(p.items.length===1)throw Error('Keep at least one viewer profile.');p.items=p.items.filter(v=>v.id!==id);if(p.active===id)p.active=p.items[0].id});return}if(scopeAtOpen!==inPersonal())throw Error('The active library changed. Open the editor again.');await changeLibrary(l=>{if(type==='video')l.videos=l.videos.filter(v=>v.id!==id);else{if(l.channels?.some(c=>c.category===id))throw Error('Unfollow channels in this category first.');if(l.videos.some(v=>v.category===id))throw Error('Move or remove videos in this category first.');l.categories=l.categories.filter(c=>c!==id)}});filter='';});}
-main.onsubmit=e=>{if(e.target.id==='chat-form'){e.preventDefault();return Community.sendChat(e.target)}if(e.target.id!=='search-form')return;e.preventDefault();runSearch(new FormData(e.target).get('q'))};
+main.onsubmit=e=>{if(e.target.id!=='search-form')return;e.preventDefault();runSearch(new FormData(e.target).get('q'))};
 main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return Community.watch(d.live);if(d.admin)return Community.action(d);if(d.cat)return AdminCatalog.action(d,b);if(b.id==='search-clear')return runSearch('');if(b.id==='search-voice')return listen(b);if('clearRecent'in d){Shelves.clearHistory();render();return focusTop()}if(b.id==='browse-more')return showMoreTitles(browseLimit,true);if('organize'in d)return organize(b);if('lang'in d){Shelves.setLanguage(d.lang);render();return document.querySelector('[data-lang="'+d.lang+'"]')?.focus()}if('play'in d)play(d.play,b);if('filter'in d){filter=d.filter;render();[...document.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===filter)?.focus()}if(d.edit)edit(d.edit,d.id);if(d.remove)remove(d.remove,d.id);
  if(d.offlinePlay)play(d.offlinePlay,b,true);
  if(b.getAttribute('aria-disabled')==='true')return;
@@ -639,6 +639,7 @@ let exitArmed=0;
 window.strandBack=()=>{
  if(StrandPlayer.isOpen()){try{StrandPlayer.close()}catch(e){console.error(e)}return true}
  if(modal.open){modal.close();return true}
+ if(Community.closeChat())return true;
  if(['studio','library','offline','about','admin'].includes(location.hash.slice(1))){location.hash='#home';return true}
  if(filter||query||Shelves.language){filter='';query='';Shelves.setLanguage('');render();window.scrollTo(0,0);focusTop();return true}
  if(window.scrollY>40){window.scrollTo(0,0);focusTop();return true}
