@@ -35,8 +35,8 @@ const Spotlight = (() => {
 
   // Descriptions read "Language · Channel · Series"; older entries are plain text.
   function copy(v) {
-    const [language, channel, ...rest] = ArabicText.fix(v.description || '').split(' · ');
-    return /^(Urdu|English|Arabic)$/.test(language) ? {chip: language + ' · ' + (channel || ArabicText.category(v.category)), text: rest.join(' · ')} : {chip: ArabicText.category(v.category), text: ArabicText.fix(v.description || '')};
+    const [language, channel, ...rest] = (v.description || '').split(' · ');
+    return /^(Urdu|English|Arabic)$/.test(language) ? {chip: language + ' · ' + (channel || v.category), text: rest.join(' · ')} : {chip: v.category, text: (v.description || '')};
   }
 
   function html(titles, {esc, cover}) {
@@ -48,7 +48,7 @@ const Spotlight = (() => {
       const c = copy(v);
       return '<article class="slide' + (i === state.index ? ' on' : '') + '" data-slide="' + i + '" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + picks.length + '"' + (i === state.index ? '' : ' aria-hidden="true"') + '>' +
         '<img class="slide-bg" alt="" src="' + esc(wide(cover(v))) + '" data-id="' + esc(v.id) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + ' decoding="async">' +
-        '<div class="slide-shade"></div><div class="slide-copy"><span class="slide-chip">' + esc(c.chip) + '</span><h2>' + esc(ArabicText.fix(v.title)) + '</h2>' +
+        '<div class="slide-shade"></div><div class="slide-copy"><span class="slide-chip">' + esc(c.chip) + '</span><h2>' + esc(v.title) + '</h2>' +
         (c.text ? '<p>' + esc(c.text) + '</p>' : '') +
         '<button class="primary" data-play="' + esc(v.id) + '"' + (i === state.index ? '' : ' tabindex="-1"') + '>▶ &nbsp; Watch now</button></div></article>';
     }).join('');

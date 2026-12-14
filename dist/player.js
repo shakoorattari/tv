@@ -309,7 +309,7 @@ const StrandPlayer = (() => {
         img.loading = 'lazy';
         img.src = entry.poster;
         const name = document.createElement('span');
-        name.textContent = ArabicText.fix(entry.title);
+        name.textContent = entry.title;
         card.append(img, name);
         return card;
       });
@@ -348,13 +348,13 @@ const StrandPlayer = (() => {
       if (media) {
         if (meta) {
           const art = absolute(item.poster);
-          media.metadata = new MediaMetadata({title: ArabicText.fix(item.title), artist: 'Strand TV',
+          media.metadata = new MediaMetadata({title: item.title, artist: 'Strand TV',
             album: queue === lists.all ? 'All titles' : label || 'Strand TV', artwork: art && !art.startsWith('data:') ? [{src: art}] : []});
         }
         media.playbackState = s === 'loading' || s === 'ended' ? 'none' : playing ? 'playing' : 'paused';
         try { if (d && Number.isFinite(t)) media.setPositionState({duration: d, position: t, playbackRate: 1}); } catch { /* unsupported */ }
       }
-      car?.postMessage(JSON.stringify({title: ArabicText.fix(item.title), album: queue === lists.all ? 'All titles' : label || 'Strand TV',
+      car?.postMessage(JSON.stringify({title: item.title, album: queue === lists.all ? 'All titles' : label || 'Strand TV',
         art: absolute(item.poster), state: s, playing, position: Math.round(t * 1000), duration: Math.round(d * 1000),
         hasNext: nextPlayable(index) >= 0, hasPrevious: previousPlayable(index) >= 0 || t > 5}));
     }
@@ -396,7 +396,7 @@ const StrandPlayer = (() => {
       setState('loading');
       root.dataset.kind = kind;
       ui.poster.src = item.poster;
-      ui.title.textContent = ArabicText.fix(item.title);
+      ui.title.textContent = item.title;
       setPlayIcon(false);
       mark();
       publish(true);
