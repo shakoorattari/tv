@@ -1,6 +1,13 @@
 {
   "web": [
     {
+      "version": "1.20.1",
+      "date": "2026-12-14",
+      "changes": [
+        "Video titles and descriptions now appear exactly as on YouTube or as entered when they were added. The app no longer replaces words in them."
+      ]
+    },
+    {
       "version": "1.20.0",
       "date": "2026-12-14",
       "changes": [

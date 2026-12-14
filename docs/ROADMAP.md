@@ -2,8 +2,8 @@
 
 Priorities for the kids' app, most valuable first. The daily improvement agent takes one small item per run from the top
 of this list; finished items move to the changelog. Always: Urdu, English and Arabic content, content from the
-Dawateislami family of channels, and **Quranic words and phrases written in Arabic script, never Latin letters**
-(`dist/arabic.js` enforces it, `node scripts/check-catalog.mjs` checks it).
+Dawateislami family of channels, and **titles and descriptions kept exactly as on YouTube or as entered when added: never
+rewrite, transliterate or replace words in them**.
 
 ## 1. Safe for kids, easy for parents
 - **Parent gate and kids mode.** Hide Studio, Library editing and profile deletion behind a parent check (hold a button or a simple sum). Kids mode is the default on phones and TVs.
