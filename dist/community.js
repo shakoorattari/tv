@@ -2,7 +2,7 @@
 // Announcements, events and live YouTube channels shown on Discover, plus the admin panel that edits them.
 // Who counts as an admin is decided in firebase.js and enforced by firestore.rules; this file only draws.
 const Community = (() => {
-  const CACHE = 'strand.community.v1', STATUS = 'strand.live.v2', PAST = 864e5;
+  const CACHE = 'strand.community.v1', STATUS = 'strand.live.v2', PAST = 864e5, SEEN = 'strand.chat.seen';
   const NAMES = {announcements: 'announcement', events: 'event', live: 'live channel'};
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
@@ -72,9 +72,72 @@ const Community = (() => {
       '<p class="muted">Nothing added yet.</p>';
   }
 
+  // Admin chat: a button in the corner of every page that opens into a panel.
+
+  const chatBox = () => document.getElementById('admin-chat');
+  const chatOpen = () => Boolean(chatBox()) && !document.getElementById('chat-panel').hidden;
+
   function messages() {
-    return chat.map(message => '<li' + (message.mine ? ' class="mine"' : '') + '><small>' + esc(message.name || message.email) + ' · ' +
-      esc(when(message.createdAt)) + '</small><span>' + lines(message.text) + '</span></li>').join('') || '<li class="muted">No messages yet.</li>';
+    return chat.map(message => '<li' + (message.mine ? ' class="mine"' : '') + '><small>' + esc(message.mine ? 'You' : message.name || message.email) +
+      ' · ' + esc(when(message.createdAt)) + '</small><span>' + lines(message.text) + '</span></li>').join('') ||
+      '<li class="chat-empty">No messages yet. Say what you changed.</li>';
+  }
+
+  function paintChat() {
+    if (!chatBox()) return;
+    const log = document.getElementById('chat-log'), html = messages();
+    if (log.dataset.content !== html) {
+      // Follow new messages, unless the reader has scrolled up to older ones.
+      const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 60 || chat.at(-1)?.mine;
+      log.innerHTML = html;
+      log.dataset.content = html;
+      if (follow) log.scrollTop = log.scrollHeight;
+    }
+    const problem = errors.chat || '', box = document.getElementById('chat-error');
+    if (box.textContent !== problem) box.textContent = problem;
+    const open = chatOpen(), latest = chat.at(-1)?.createdAt;
+    if (open && latest) write(SEEN, latest);
+    const unread = open ? 0 : chat.filter(message => !message.mine && message.createdAt > read(SEEN, '')).length;
+    const badge = document.getElementById('chat-badge');
+    badge.hidden = !unread;
+    badge.textContent = unread > 9 ? '9+' : String(unread);
+    document.getElementById('chat-toggle').setAttribute('aria-label',
+      open ? 'Minimise admin chat' : 'Open admin chat' + (unread ? ', ' + unread + ' unread' : ''));
+  }
+
+  function showChat(open) {
+    if (!chatBox()) return;
+    document.getElementById('chat-panel').hidden = !open;
+    document.getElementById('chat-toggle').setAttribute('aria-expanded', String(open));
+    paintChat();
+    const log = document.getElementById('chat-log');
+    if (open) log.scrollTop = log.scrollHeight;
+    (open ? document.querySelector('#chat-form input') : document.getElementById('chat-toggle')).focus({preventScroll: true});
+  }
+
+  // Used by Escape and the TV remote's Back button.
+  function closeChat() {
+    if (!chatOpen()) return false;
+    showChat(false);
+    return true;
+  }
+
+  function mountChat() {
+    if (chatBox()) return;
+    document.body.insertAdjacentHTML('beforeend', '<div id="admin-chat"><section id="chat-panel" role="dialog" aria-labelledby="chat-heading" hidden>' +
+      '<div class="chat-head"><div><h2 id="chat-heading">Admin chat</h2><small>Only admins can read this</small></div>' +
+      '<button type="button" id="chat-close" aria-label="Minimise admin chat">✕</button></div>' +
+      '<ol id="chat-log" tabindex="0" aria-live="polite"></ol><p class="err" id="chat-error" role="alert"></p>' +
+      '<form id="chat-form"><input name="text" maxlength="500" required autocomplete="off" aria-label="Message" placeholder="I changed…">' +
+      '<button class="primary">Send</button></form></section>' +
+      '<button type="button" id="chat-toggle" aria-expanded="false" aria-controls="chat-panel">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>' +
+      '<span id="chat-badge" hidden></span></button></div>');
+    document.getElementById('chat-toggle').onclick = () => showChat(!chatOpen());
+    document.getElementById('chat-close').onclick = () => showChat(false);
+    document.getElementById('chat-form').onsubmit = event => { event.preventDefault(); sendChat(event.target); };
+    chatBox().onkeydown = event => { if (event.key === 'Escape' && closeChat()) event.preventDefault(); };
+    paintChat();
   }
 
   // Repaints only what changed, so focus and a half-typed chat message survive live updates.
@@ -89,11 +152,10 @@ const Community = (() => {
       element.dataset.content = html;
       return true;
     };
+    paintChat();
     let changed = set(target, homeHtml());
     if (document.getElementById('admin-page')) {
       for (const kind of Object.keys(NAMES)) changed = set(document.getElementById('admin-' + kind), rows(kind)) || changed;
-      const log = document.getElementById('chat-log');
-      if (set(log, messages())) log.scrollTop = log.scrollHeight;
       const problem = Object.values(errors).find(Boolean) || '', box = document.getElementById('admin-error');
       if (box.textContent !== problem) box.textContent = problem;
     }
@@ -105,12 +167,11 @@ const Community = (() => {
       const section = (kind, title, add, hint) => '<div class="bar"><h2>' + title + '</h2><button data-admin="edit" data-kind="' + kind + '">' + add + '</button></div>' +
         '<p class="muted">' + hint + '</p><div id="admin-' + kind + '"></div>';
       main.innerHTML = '<div id="admin-page"><section class="page"><div class="eyebrow">Admins only</div><h1>Admin panel</h1></section>' +
-        '<p class="err" id="admin-error" role="alert"></p><div class="admin-layout"><div>' +
+        '<p class="err" id="admin-error" role="alert"></p>' +
         section('announcements', 'Announcements', 'Add announcement', 'Everyone sees these on Discover.') +
         section('events', 'Events', 'Add event', 'Date, place and details, shown on Discover.') +
         section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. A scheduled check updates the status every 10 minutes, so a new channel can take that long to show. Some broadcasters stream from a separate channel: for Madani Channel add @MadaniChannelUrduLive, not the main channel.') +
-        '</div><aside class="admin-chat" aria-labelledby="chat-heading"><h2 id="chat-heading">Admin chat</h2><p class="muted">Tell the other admins what you changed. Only admins can read this.</p>' +
-        '<ol id="chat-log" tabindex="0" aria-live="polite"></ol><form id="chat-form"><input name="text" maxlength="500" required autocomplete="off" aria-label="Message" placeholder="I changed…"><button class="primary">Send</button></form></aside></div></div>';
+        '</div>';
     }
     paint();
   }
@@ -199,7 +260,9 @@ const Community = (() => {
   }
   function setAdmin(value) {
     admin = value;
-    if (!admin) { chat = []; errors = {}; }
+    if (admin) return mountChat();
+    chat = []; errors = {};
+    chatBox()?.remove();
   }
   function setChat(next) { chat = next; errors.chat = ''; paint(); }
   function fail(source, message) { errors[source] = message; paint(); }
@@ -207,5 +270,5 @@ const Community = (() => {
   // Past events drop off Discover without waiting for a Firebase update.
   setInterval(paint, 30 * 60_000);
 
-  return {home, watch, adminPage, action, sendChat, connect, update, setAdmin, setChat, setLive, fail};
+  return {home, watch, adminPage, action, closeChat, connect, update, setAdmin, setChat, setLive, fail};
 })();

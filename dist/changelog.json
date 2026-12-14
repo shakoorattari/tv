@@ -1,6 +1,14 @@
 {
   "web": [
     {
+      "version": "1.22.0",
+      "date": "2026-12-14",
+      "changes": [
+        "The admin chat is now a floating button on every page, with your messages on the right and unread counts.",
+        "Fixed live channels showing as not live while they were streaming."
+      ]
+    },
+    {
       "version": "1.21.0",
       "date": "2026-12-14",
       "changes": [
