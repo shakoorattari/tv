@@ -1,6 +1,14 @@
 {
   "web": [
     {
+      "version": "1.24.0",
+      "date": "2026-12-14",
+      "changes": [
+        "The video playing now stands out in the Up next row: a bright frame, a Now playing badge with moving bars, and the other videos dimmed. The row glides to it when the video changes.",
+        "A clear yellow frame shows which video the remote or keyboard is on."
+      ]
+    },
+    {
       "version": "1.22.0",
       "date": "2026-12-14",
       "changes": [
