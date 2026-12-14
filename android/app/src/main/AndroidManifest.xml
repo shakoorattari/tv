@@ -1,7 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <uses-feature android:name="android.software.leanback" android:required="true"/>
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <application android:label="${appLabel}" android:icon="@drawable/icon" android:banner="@drawable/banner"
         android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
@@ -11,7 +16,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH"/>
+                <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
             <!-- The website's "Get the app" button opens strandtv://open when the app is installed. -->
             <intent-filter>
@@ -21,6 +31,19 @@
                 <data android:scheme="${appScheme}" android:host="open"/>
             </intent-filter>
         </activity>
+        <!-- Android Auto: lists Strand TV as a media app with now-playing artwork and controls (audio and metadata only). -->
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
+        <service android:name=".AutoService" android:exported="true">
+            <intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter>
+        </service>
+        <!-- Sideloaded car video: registers as a navigation app to get a drawing surface, and only draws while parked. -->
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1"/>
+        <service android:name=".CarVideoService" android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService"/>
+                <category android:name="androidx.car.app.category.NAVIGATION"/>
+            </intent-filter>
+        </service>
         <provider android:name=".ApkProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>

@@ -207,7 +207,7 @@ const StrandPlayer = (() => {
     };
     let forcedLandscape = false;
     const state = () => root.dataset.state;
-    const setState = s => { root.dataset.state = s; };
+    const setState = s => { root.dataset.state = s; publish(); };
     const background = [...document.body.children].filter(n => !n.inert && n.id !== 'status');
 
     // Late events from a torn-down adapter (a <video> erroring as its source is cleared) must be ignored.
@@ -271,6 +271,52 @@ const StrandPlayer = (() => {
       ui.repeat.setAttribute('aria-pressed', String(mode !== 'off'));
     }
 
+    // Lock screen, Bluetooth/car controls (Android Auto, CarPlay Now Playing) and the Android app's car service all
+    // read this. Cars show title, artwork and transport buttons only; they never draw the video.
+    const media = navigator.mediaSession || null, car = window.StrandMedia || null;
+    const absolute = src => { try { return new URL(src, location.href).href; } catch { return ''; } };
+    function publish(meta) {
+      if (disposed) return;
+      const s = state(), playing = s === 'playing' || s === 'buffering';
+      const d = s === 'loading' ? 0 : adapter?.duration() || 0, t = s === 'loading' ? 0 : Math.min(adapter?.time() || 0, d || Infinity);
+      if (media) {
+        if (meta) {
+          const art = absolute(item.poster);
+          media.metadata = new MediaMetadata({title: ArabicText.fix(item.title), artist: 'Strand TV',
+            album: queue === lists.all ? 'All titles' : label || 'Strand TV', artwork: art && !art.startsWith('data:') ? [{src: art}] : []});
+        }
+        media.playbackState = s === 'loading' || s === 'ended' ? 'none' : playing ? 'playing' : 'paused';
+        try { if (d && Number.isFinite(t)) media.setPositionState({duration: d, position: t, playbackRate: 1}); } catch { /* unsupported */ }
+      }
+      car?.postMessage(JSON.stringify({title: ArabicText.fix(item.title), album: queue === lists.all ? 'All titles' : label || 'Strand TV',
+        art: absolute(item.poster), state: s, playing, position: Math.round(t * 1000), duration: Math.round(d * 1000),
+        hasNext: nextPlayable(index) >= 0, hasPrevious: previousPlayable(index) >= 0 || t > 5}));
+    }
+    const commands = {
+      play: () => adapter?.play(), pause: () => adapter?.pause(), next: () => next(), previous: () => prev(),
+      seek: t => { if (started && adapter?.duration()) seekTo(Math.max(0, Math.min(adapter.duration() - 1, Number(t) || 0))); },
+      forward: () => seekBy(SEEK_STEP), rewind: () => seekBy(-SEEK_STEP),
+    };
+    function bindMedia() {
+      window.strandMediaCommand = (name, value) => { if (!disposed && ui.panel.hidden) commands[name]?.(value); };
+      if (!media) return;
+      const set = (action, fn) => { try { media.setActionHandler(action, fn); } catch { /* action unsupported */ } };
+      set('play', commands.play); set('pause', commands.pause);
+      set('previoustrack', commands.previous); set('nexttrack', commands.next);
+      set('seekbackward', commands.rewind); set('seekforward', commands.forward);
+      set('seekto', d => commands.seek(d.seekTime));
+    }
+    function unbindMedia() {
+      delete window.strandMediaCommand;
+      car?.postMessage(JSON.stringify({state: 'none'}));
+      if (!media) return;
+      for (const a of ['play', 'pause', 'previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'seekto']) {
+        try { media.setActionHandler(a, null); } catch { /* action unsupported */ }
+      }
+      media.playbackState = 'none';
+      media.metadata = null;
+    }
+
     function load(i) {
       index = i;
       item = queue[i];
@@ -287,6 +333,7 @@ const StrandPlayer = (() => {
       ui.title.textContent = ArabicText.fix(item.title);
       setPlayIcon(false);
       mark();
+      publish(true);
       if (kind === 'none') {
         drop();
         return message(item);
@@ -491,6 +538,7 @@ const StrandPlayer = (() => {
       held = {t, at: performance.now()};
       pendingSeek = null;
       tick();
+      publish();
     }
 
     // Repeated remote presses are batched into one seek; each YouTube seek briefly shows its title.
@@ -619,6 +667,7 @@ const StrandPlayer = (() => {
       window.removeEventListener('keydown', onKey, true);
       tall.removeEventListener('change', turned);
       document.removeEventListener('fullscreenchange', updateFull);
+      unbindMedia();
       if (forcedLandscape) setLandscape(false);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       adapter?.destroy();
@@ -638,6 +687,7 @@ const StrandPlayer = (() => {
     document.documentElement.classList.add('sp-open');
     document.body.append(root);
     window.addEventListener('keydown', onKey, true);
+    bindMedia();
     // Also notices removal by older app builds, whose Back button deletes #fs-player directly.
     timers.tick = setInterval(() => { if (!root.isConnected) close(); else if (uiOn) tick(); }, 250);
     root.focus({preventScroll: true});
