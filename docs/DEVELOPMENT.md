@@ -40,6 +40,20 @@ flowchart LR
 
 The Firebase console can create and remove Authentication identities. A future management UI should call a trusted backend using the Firebase Admin SDK for account creation, profile updates, disabling and deletion. That backend must authenticate the requester, verify their management role, protect the last administrator and record the operation. Removing a local viewer profile only affects this browser. [Firebase Admin user management](https://firebase.google.com/docs/auth/admin/manage-users) · [Firebase security rules](https://firebase.google.com/docs/rules/basics)
 
+## Admin panel
+
+The **Admin** button at the top right appears only for the accounts listed in `dist/firebase.js` (`panelAdmins`) after they sign in with a verified email, which Google sign-in provides. `firestore.rules` enforces the same list, so hiding the button is not the protection. To add or remove an admin, change both files (`scripts/community.test.mjs` checks they match) and publish the rules again. These accounts manage announcements, events, live channels and the admin chat. Editing the video catalogue in Studio still needs the `admins/{uid}` record above.
+
+**Firestore rules** are published by `.github/workflows/rules.yml` whenever `firestore.rules` changes on main (`scripts/publish-rules.mjs`). It uses the `FIREBASE_SERVICE_ACCOUNT` secret, whose service account needs the **Firebase Rules Admin** role. Without that role the workflow fails and the rules must be published in the Firebase console; until they are, the panel reports that changes are refused.
+
+| Record | Contents | Access |
+|---|---|---|
+| `community/announcements`, `community/events`, `community/live` | `items`, up to 50 entries | Everyone reads, panel admins write |
+| `community/liveStatus` | Which live channels are streaming, as JSON, and when that was checked | Everyone reads, only the scheduled job writes |
+| `adminChat/{id}` | Sender, text and time | Panel admins read and send. No edits or deletes from the app |
+
+Live detection runs once for everyone, not on each device: `.github/workflows/live.yml` runs `scripts/check-live.mjs` every ten minutes. It reads each channel's public uploads feed, asks the YouTube Data API `videos.list` which of those videos (plus any pinned live link) is live, and writes the answer to `community/liveStatus`, which devices read. That costs one quota unit per channel per run, about 144 a day per channel, however many people watch. Set the secret `YOUTUBE_SERVER_API_KEY` to a key restricted to the YouTube Data API (not to a website); without it the job uses `STRAND_YOUTUBE_API_KEY` and sends the site's address as referrer. A new channel shows its status after the next run. Parents can hide the Live now row in Parent controls. Events more than a day old drop off Discover but stay in the panel, marked Past.
+
 ## Enable Google profiles and sync
 
 Use the same Firebase project for web and Android. Complete the Firebase, authorized domain and Firestore rules setup above, then enable **Google** in Authentication → Sign-in method. Leave Email/Password enabled if Studio administrators use it. Open **Viewer profiles → Continue with Google** to sign in, then open **My library** from the same menu or from Studio. Add categories and videos in Studio. The same account sees those items on other devices. **Import device library** appears in personal Studio when there is a previously edited device catalogue. It merges videos and categories while keeping existing entries with the same ID or URL.

@@ -432,7 +432,7 @@ const StrandPlayer = (() => {
     function handle(event, data) {
       if (event === 'playing' && !started) {
         onPlay?.(item);
-        const at = adapter?.kind === 'frame' ? 0 : Care.resume.get(item.id);
+        const at = adapter?.kind === 'frame' || item.live ? 0 : Care.resume.get(item.id);
         if (at) seekTo(at);
       }
       if (!ui.panel.hidden && event !== 'error') return;
@@ -490,13 +490,14 @@ const StrandPlayer = (() => {
       const text = code === 101 || code === 150 ? 'The owner doesn’t allow this video to be played outside YouTube.'
         : code === 100 ? 'This video is private or no longer available.'
         : code === 'offline' ? 'YouTube couldn’t be reached. Check the internet connection.'
-        : 'Something went wrong while loading this video.';
+        : 'Something went wrong while loading this video.' + (typeof code === 'number' ? ' (YouTube error ' + code + ')' : '');
+      const fallback = item.live ? [['Open on YouTube ↗', item.url]] : [];
       panel({art: item.poster, kicker: 'Can’t play this video', title: item.title, text, countdown: next < 0 ? null : next,
-        actions: next < 0 ? [['Try again', () => load(index)], ['Close', close]] : [['Play next', () => load(next)], ['Close', close]]});
+        actions: next < 0 ? [['Try again', () => load(index)], ...fallback, ['Close', close]] : [['Play next', () => load(next)], ['Close', close]]});
     }
 
     function saveResume() {
-      if (started && adapter?.duration()) Care.resume.save(item.id, adapter.time(), adapter.duration());
+      if (started && !item.live && adapter?.duration()) Care.resume.save(item.id, adapter.time(), adapter.duration());
     }
 
     function updateLater() {

@@ -1,6 +1,16 @@
 {
   "web": [
     {
+      "version": "1.21.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Discover now shows community announcements and event details.",
+        "A Live now row appears when a featured YouTube channel is streaming. Parents can hide it in Parent controls.",
+        "Past events drop off Discover a day after they happen.",
+        "New Admin panel for Strand TV admins to manage announcements, events and live channels, with an admins-only chat."
+      ]
+    },
+    {
       "version": "1.20.1",
       "date": "2026-12-14",
       "changes": [

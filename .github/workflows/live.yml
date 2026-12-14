@@ -1,0 +1,33 @@
+name: Check live channels
+
+# Every ten minutes: checks the admin panel's live channels once and publishes the result to Firestore
+# (community/liveStatus) for every device, instead of each device calling the YouTube API.
+# Needs FIREBASE_SERVICE_ACCOUNT and a YouTube Data API key: YOUTUBE_SERVER_API_KEY (preferred, a key restricted to
+# the YouTube Data API) or the site's STRAND_YOUTUBE_API_KEY, sent with the site's address as referrer.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check and publish
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_SERVER_API_KEY || secrets.STRAND_YOUTUBE_API_KEY }}
+          YOUTUBE_API_REFERER: ${{ !secrets.YOUTUBE_SERVER_API_KEY && 'https://shakoorattari.com/tv/' || '' }}
+        run: node scripts/check-live.mjs
