@@ -11,6 +11,8 @@ Strand TV is an installable web app (manifest and icons in `dist/`): Android Chr
 
 ## Project documentation
 
+**Contributing (people and AI agents):** read [AGENTS.md](AGENTS.md) first. It lists the project's standing decisions, standards and the testing plan; run `node scripts/preflight.mjs` before every push.
+
 [Project memory](docs/PROJECT-MEMORY.md) · [Enhancement roadmap](docs/ROADMAP.md) · [Architecture and Firebase](docs/DEVELOPMENT.md) · [Release, versions and recovery](docs/RELEASE.md) · [Changelog](dist/changelog.json) (also on the app's About page) · [Signed Android TV installer](https://shakoorattari.com/tv/strand-tv.apk)
 
 **Staging:** pushes to the `staging` branch publish a test copy at `/tv/staging/` with its own installable app, see [Release docs](docs/RELEASE.md#staging-test-before-production).

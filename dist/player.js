@@ -304,13 +304,21 @@ const StrandPlayer = (() => {
         const card = document.createElement('button');
         card.className = 'sp-card';
         card.dataset.index = i;
+        // The art sits in a frame, so the "now playing" ring and badge draw above the image.
+        const art = document.createElement('span');
+        art.className = 'sp-card-art';
         const img = document.createElement('img');
         img.alt = '';
         img.loading = 'lazy';
         img.src = entry.poster;
+        const now = document.createElement('span');
+        now.className = 'sp-now';
+        now.innerHTML = '<span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i></span>Now playing';
+        art.append(img, now);
         const name = document.createElement('span');
+        name.className = 'sp-card-title';
         name.textContent = entry.title;
-        card.append(img, name);
+        card.append(art, name);
         return card;
       });
       ui.queue.replaceChildren(...cards);
@@ -320,9 +328,15 @@ const StrandPlayer = (() => {
     function mark() {
       ui.meta.textContent = (queue === lists.all ? 'All titles' : label) + (index < 0 ? '' : ' · ' + (index + 1) + ' of ' + queue.length);
       ui.next.disabled = nextPlayable(index) < 0;
-      cards.forEach((card, n) => card.toggleAttribute('aria-current', n === index));
+      // aria-current must be "true": an empty value reads as "not current" to screen readers.
+      cards.forEach((card, n) => { if (n === index) card.setAttribute('aria-current', 'true'); else card.removeAttribute('aria-current'); });
       const card = cards[index];
-      if (card) ui.queue.scrollLeft = card.offsetLeft - (ui.queue.clientWidth - card.offsetWidth) / 2;
+      if (!card) return;
+      // Glide to the playing card, centred, except on first open (no motion before the viewer sees the row).
+      const left = card.offsetLeft - (ui.queue.clientWidth - card.offsetWidth) / 2;
+      const smooth = ui.queue.dataset.placed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ui.queue.scrollTo({left, behavior: smooth ? 'smooth' : 'auto'});
+      ui.queue.dataset.placed = '1';
     }
 
     function setRepeat(mode) {
