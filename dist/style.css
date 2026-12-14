@@ -255,3 +255,10 @@ footer .version-link:hover{color:#edf4ed}
 .shelf .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.shelf-clear{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:0;cursor:pointer;opacity:.85}
 .shelf-clear:focus-visible{outline:4px solid #ffd54a;outline-offset:2px}
 @keyframes listen{to{transform:scale(1.15)}}@media (prefers-reduced-motion:reduce){.search #search-voice.listening{animation:none}}
+.sp .sp-sleep{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 clamp(12px,1.3vw,18px);border-radius:999px;font-size:clamp(12px,1vw,14px);font-weight:650}
+.sp-sleep svg{width:20px;height:20px}.sp-sleep span{max-width:14ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .sp-sleep[aria-pressed=true],.sp .sp-later[aria-pressed=true]{background:#baf3a6;color:#16251c}
+.sp-later svg{width:22px;height:22px}
+.card.needs-net{opacity:.5}.card.needs-net .thumb img{filter:grayscale(1)}
+.net-tag{position:absolute;top:9px;left:9px;border-radius:4px;background:#ffd45c;color:#241b00;font-size:11px;font-weight:750;padding:3px 7px}
+@media(max-width:720px){.sp-sleep span{max-width:9ch}}

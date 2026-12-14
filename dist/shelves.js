@@ -5,6 +5,7 @@ const Shelves = (() => {
   const KEY = 'strand.shelves.v1';
   const SECTIONS = [
     {id: 'recent', label: 'Continue watching', icon: '▶️', hint: 'Videos you watched lately, on this device'},
+    {id: 'later', label: 'Watch later', icon: '🔖', hint: 'Videos saved with the bookmark button in the player'},
     {id: 'latest', label: 'Latest videos', icon: '🆕', hint: 'Newest uploads from every channel'},
     {id: 'popular', label: 'Most watched', icon: '🔥', hint: 'Favourites with the most views'},
     {id: 'picks', label: 'Today’s picks', icon: '🎲', hint: 'A fresh mix every day'},
@@ -117,6 +118,10 @@ const Shelves = (() => {
       const byId = new Map(titles.map(v => [v.id, v]));
       return history().map(id => byId.get(id)).filter(Boolean).slice(0, ROW);
     }
+    if (section.id === 'later') {
+      const byId = new Map(titles.map(v => [v.id, v]));
+      return Care.later.ids().map(id => byId.get(id)).filter(Boolean).slice(0, ROW);
+    }
     const withStats = titles.filter(v => stats(v.id));
     if (section.id === 'latest') {
       return spread(withStats.sort((a, b) => day(stats(b.id)[0]) - day(stats(a.id)[0]) || stats(b.id)[1] - stats(a.id)[1]));
@@ -137,7 +142,7 @@ const Shelves = (() => {
     return sectionIds().filter(id => !prefs.sections.hidden.includes(id)).map(id => {
       const section = SECTIONS.find(s => s.id === id);
       const videos = pick(section, pool, today);
-      if (videos.length < (id === 'recent' ? 1 : 3)) return '';
+      if (videos.length < (id === 'recent' || id === 'later' ? 1 : 3)) return '';
       const cards = videos.map(v => {
         const markup = card(v);
         const fresh = id === 'latest' && stats(v.id) && now - day(stats(v.id)[0]) < FRESH_DAYS * 864e5;
