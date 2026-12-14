@@ -13,6 +13,9 @@ const StrandPlayer = (() => {
     repeat: icon('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'),
     full: icon('M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z'),
     exitFull: icon('M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z'),
+    later: icon('M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2zm0 15-5-2.18L7 18V5h10v13z'),
+    laterOn: icon('M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z'),
+    moon: icon('M12.3 3a9 9 0 1 0 8.7 11.4A7 7 0 0 1 12.3 3z'),
     repeatOne: icon('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z'),
   };
   const fmt = s => {
@@ -27,6 +30,10 @@ const StrandPlayer = (() => {
     repeat: () => { try { return localStorage.getItem('strand.repeat') || 'off'; } catch { return 'off'; } },
     setRepeat: mode => { try { localStorage.setItem('strand.repeat', mode); } catch {} },
   };
+
+  // Sleep timer: chosen in the player and kept while the player stays open, so it spans several videos.
+  const SLEEP = [['off', 'Sleep timer'], [15, '15 min'], [30, '30 min'], [45, '45 min'], [60, '60 min'], ['end', 'After this video']];
+  const sleep = {choice: 'off', until: 0};
 
   let api;
   function youtubeApi() {
@@ -108,7 +115,7 @@ const StrandPlayer = (() => {
     };
   }
 
-  function file(host, emit) {
+  function webFile(host, emit) {
     const video = document.createElement('video');
     video.playsInline = true;
     video.preload = 'auto';
@@ -129,7 +136,65 @@ const StrandPlayer = (() => {
       time: () => video.currentTime || 0,
       duration: () => Number.isFinite(video.duration) ? video.duration : 0,
       captions() {},
+      stop() { video.pause(); video.removeAttribute('src'); video.load(); },
       destroy() { host.replaceChildren(); video.removeAttribute('src'); video.load(); },
+    };
+  }
+
+  // The Android app plays direct https files in a native Media3 player (hardware decoding, remote and gamepad
+  // controls). Files saved for offline use come from the page's own cache, so those stay in the web player.
+  const nativeOk = item => !!window.StrandNative && /^https:\/\//.test(item.media || '');
+  function nativeFile(emit) {
+    const send = message => window.StrandNative.postMessage(JSON.stringify(message));
+    let url = '', title = '', at = 0, length = 0, open = false;
+    window.strandNativeEvent = (name, t, d) => {
+      if (Number.isFinite(t)) at = t;
+      if (d > 0) length = d;
+      if (name === 'tick') return;
+      if (name === 'playing') { open = true; emit('playing'); }
+      else if (name === 'buffering') emit('buffering');
+      else if (name === 'paused') emit('paused');
+      else if (name === 'ended') { open = false; emit('ended'); }
+      else if (name === 'closed') { open = false; emit('paused'); }
+      else if (name === 'error') { open = false; emit('error', 'file'); }
+    };
+    const start = () => send({cmd: 'play', url, title, position: at});
+    return {
+      load(next) { url = next.media; title = next.title; at = 0; length = 0; start(); },
+      play() { if (open) send({cmd: 'resume'}); else start(); },
+      // A web-side pause (sleep timer, screen-time limit) closes the native screen so the web page shows its own message.
+      pause() { if (open) send({cmd: 'close'}); },
+      seek(t) { at = t; if (open) send({cmd: 'seek', position: t}); },
+      time: () => at,
+      duration: () => length,
+      stop() { if (open) send({cmd: 'close'}); open = false; },
+    };
+  }
+
+  function file(host, emit) {
+    const web = webFile(host, emit);
+    let native = null, active = web, current = null, fellBack = false;
+    // If the native player can't open a file, the web player gets one try before the viewer sees an error.
+    const nativeEmit = (event, data) => {
+      if (event === 'error' && active !== web && !fellBack) { fellBack = true; active = web; return web.load(current); }
+      emit(event, data);
+    };
+    return {
+      kind: 'file',
+      load(next) {
+        current = next;
+        fellBack = false;
+        const target = nativeOk(next) ? (native ??= nativeFile(nativeEmit)) : web;
+        if (target !== active) { active.stop?.(); active = target; }
+        active.load(next);
+      },
+      play: () => active.play(),
+      pause: () => active.pause(),
+      seek: t => active.seek(t),
+      time: () => active.time(),
+      duration: () => active.duration(),
+      captions() {},
+      destroy() { native?.stop(); delete window.strandNativeEvent; web.destroy(); },
     };
   }
 
@@ -153,7 +218,7 @@ const StrandPlayer = (() => {
   const adapters = {youtube, file, frame};
   let session = null;
 
-  function create(items, all, start, label, onClose, onPlay) {
+  function create(items, all, start, label, onClose, onPlay, askParent) {
     const root = document.createElement('div');
     root.id = 'fs-player';
     root.className = 'sp';
@@ -170,6 +235,7 @@ const StrandPlayer = (() => {
       '<div class="sp-controls"><button class="sp-btn sp-prev" aria-label="Previous video">' + icons.prev + '</button>' +
       '<button class="sp-btn sp-play" aria-label="Play">' + icons.play + '</button>' +
       '<button class="sp-btn sp-next" aria-label="Next video">' + icons.next + '</button><span class="sp-gap"></span>' +
+      '<button class="sp-btn sp-later" aria-pressed="false"></button><button class="sp-btn sp-sleep"></button>' +
       '<button class="sp-btn sp-repeat"></button>' +
       '<button class="sp-btn sp-cc" aria-label="Captions" aria-pressed="false"><span>CC</span></button>' +
       '<button class="sp-btn sp-full"></button></div>' +
@@ -183,7 +249,7 @@ const StrandPlayer = (() => {
       poster: q('.sp-poster'), stage: q('.sp-stage'), chrome: q('.sp-chrome'), close: q('.sp-close'), meta: q('.sp-meta'),
       title: q('.sp-title'), prev: q('.sp-prev'), play: q('.sp-play'), next: q('.sp-next'), time: q('.sp-time'),
       seek: q('.sp-seek'), fill: q('.sp-seek-fill'), duration: q('.sp-duration'), cc: q('.sp-cc'), repeat: q('.sp-repeat'),
-      full: q('.sp-full'),
+      full: q('.sp-full'), later: q('.sp-later'), sleep: q('.sp-sleep'),
       queue: q('.sp-queue'),
       panel: q('.sp-panel'), panelArt: q('.sp-panel-art'), kicker: q('.sp-kicker'), panelTitle: q('.sp-panel-title'),
       panelText: q('.sp-panel-text'), count: q('.sp-count'), countBar: q('.sp-count-bar div'), countText: q('.sp-count-text'),
@@ -208,7 +274,7 @@ const StrandPlayer = (() => {
     let forcedLandscape = false;
     const state = () => root.dataset.state;
     const setState = s => { root.dataset.state = s; publish(); };
-    const background = [...document.body.children].filter(n => !n.inert && n.id !== 'status');
+    const background = [...document.body.children].filter(n => !n.inert && n.id !== 'status' && n.tagName !== 'DIALOG');
 
     // Late events from a torn-down adapter (a <video> erroring as its source is cleared) must be ignored.
     function drop() {
@@ -334,6 +400,11 @@ const StrandPlayer = (() => {
       setPlayIcon(false);
       mark();
       publish(true);
+      updateLater();
+      if (Care.time.exceeded()) {
+        drop();
+        return rest('limit');
+      }
       if (kind === 'none') {
         drop();
         return message(item);
@@ -359,7 +430,11 @@ const StrandPlayer = (() => {
     }
 
     function handle(event, data) {
-      if (event === 'playing' && !started) onPlay?.(item);
+      if (event === 'playing' && !started) {
+        onPlay?.(item);
+        const at = adapter?.kind === 'frame' ? 0 : Care.resume.get(item.id);
+        if (at) seekTo(at);
+      }
       if (!ui.panel.hidden && event !== 'error') return;
       if (event === 'playing') {
         started = true;
@@ -368,6 +443,7 @@ const StrandPlayer = (() => {
         setPlayIcon(true);
         scheduleHide();
       } else if (event === 'paused' && started) {
+        saveResume();
         setState('paused');
         setPlayIcon(false);
         showUi();
@@ -389,6 +465,8 @@ const StrandPlayer = (() => {
     }
 
     function ended() {
+      Care.resume.clear(item.id);
+      if (sleep.choice === 'end') return rest('sleep');
       const next = nextPlayable(index);
       if (repeat === 'one' || next === index) return replay();
       setState('ended');
@@ -404,6 +482,7 @@ const StrandPlayer = (() => {
 
     function failed(code) {
       started = false;
+      if (code === 100 && item.id) Care.dead.add(item.id);
       clearTimeout(timers.watch);
       setState('ended');
       // With repeat on, a lone broken video would otherwise retry itself forever.
@@ -414,6 +493,62 @@ const StrandPlayer = (() => {
         : 'Something went wrong while loading this video.';
       panel({art: item.poster, kicker: 'Can’t play this video', title: item.title, text, countdown: next < 0 ? null : next,
         actions: next < 0 ? [['Try again', () => load(index)], ['Close', close]] : [['Play next', () => load(next)], ['Close', close]]});
+    }
+
+    function saveResume() {
+      if (started && adapter?.duration()) Care.resume.save(item.id, adapter.time(), adapter.duration());
+    }
+
+    function updateLater() {
+      const on = Care.later.has(item.id);
+      ui.later.innerHTML = on ? icons.laterOn : icons.later;
+      ui.later.setAttribute('aria-pressed', String(on));
+      ui.later.setAttribute('aria-label', on ? 'Remove from Watch later' : 'Save to Watch later');
+      ui.later.title = on ? 'Saved to Watch later' : 'Watch later';
+    }
+
+    function setSleep(choice) {
+      sleep.choice = choice;
+      sleep.until = typeof choice === 'number' ? Date.now() + choice * 60000 : 0;
+      const label = SLEEP.find(([c]) => c === choice)[1];
+      ui.sleep.innerHTML = icons.moon + '<span></span>';
+      ui.sleep.lastChild.textContent = label;
+      ui.sleep.setAttribute('aria-label', choice === 'off' ? 'Sleep timer off' : 'Sleep timer: ' + label);
+      ui.sleep.setAttribute('aria-pressed', String(choice !== 'off'));
+    }
+
+    // Time is up, either the day's allowance or the sleep timer. Playing stops until a parent or the child decides.
+    function rest(why) {
+      setState('ended');
+      setPlayIcon(false);
+      if (why === 'limit') {
+        return panel({art: item.poster, kicker: 'Screen time', title: 'Time to rest 🌙', text: 'Today’s watching time is up. See you tomorrow, in shaa Allah!',
+          actions: [['Ask a parent for 15 more minutes', moreTime], ['Close', close]]});
+      }
+      sleep.choice = 'off';
+      sleep.until = 0;
+      setSleep('off');
+      panel({art: item.poster, kicker: 'Sleep timer', title: 'Time to rest 🌙', text: 'Strand TV paused. Sweet dreams!',
+        actions: [['Close', close], ['Keep watching', () => { ui.panel.hidden = true; load(index); }]]});
+    }
+
+    async function moreTime() {
+      if (!askParent || !await askParent()) return;
+      Care.time.grant(15);
+      ui.panel.hidden = true;
+      load(index);
+    }
+
+    // Once a second: counts today's screen time, saves the resume point, and fires the limit and sleep timer.
+    let lastBeat = performance.now(), lastSave = lastBeat;
+    function beat() {
+      const now = performance.now(), seconds = Math.min(1, (now - lastBeat) / 1000);
+      lastBeat = now;
+      if (state() !== 'playing' || !ui.panel.hidden) return;
+      Care.time.add(seconds);
+      if (Care.time.exceeded()) { adapter?.pause(); return rest('limit'); }
+      if (sleep.until && Date.now() >= sleep.until) { adapter?.pause(); return rest('sleep'); }
+      if (now - lastSave > 5000) { lastSave = now; saveResume(); }
     }
 
     function message(entry) {
@@ -622,6 +757,8 @@ const StrandPlayer = (() => {
     ui.prev.onclick = prev;
     ui.next.onclick = next;
     ui.cc.onclick = () => setCaptions(!captions);
+    ui.later.onclick = () => { Care.later.toggle(item.id); updateLater(); };
+    ui.sleep.onclick = () => setSleep(SLEEP[(SLEEP.findIndex(([c]) => c === sleep.choice) + 1) % SLEEP.length][0]);
     ui.full.onclick = toggleFull;
     tall.addEventListener('change', turned);
     document.addEventListener('fullscreenchange', updateFull);
@@ -667,6 +804,10 @@ const StrandPlayer = (() => {
       window.removeEventListener('keydown', onKey, true);
       tall.removeEventListener('change', turned);
       document.removeEventListener('fullscreenchange', updateFull);
+      saveResume();
+      Care.time.flush();
+      sleep.choice = 'off';
+      sleep.until = 0;
       unbindMedia();
       if (forcedLandscape) setLandscape(false);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -683,22 +824,23 @@ const StrandPlayer = (() => {
     useList(repeat === 'all' ? 'all' : 'list');
     setRepeat(repeat);
     updateFull();
+    setSleep(sleep.choice);
     background.forEach(n => { n.inert = true; });
     document.documentElement.classList.add('sp-open');
     document.body.append(root);
     window.addEventListener('keydown', onKey, true);
     bindMedia();
     // Also notices removal by older app builds, whose Back button deletes #fs-player directly.
-    timers.tick = setInterval(() => { if (!root.isConnected) close(); else if (uiOn) tick(); }, 250);
+    timers.tick = setInterval(() => { if (!root.isConnected) close(); else { if (uiOn) tick(); beat(); } }, 250);
     root.focus({preventScroll: true});
     load(index);
     return self;
   }
 
   return {
-    open({items, all = items, index = 0, label = '', onClose, onPlay}) {
+    open({items, all = items, index = 0, label = '', onClose, onPlay, askParent}) {
       session?.close();
-      session = create(items, all, index, label, onClose, onPlay);
+      session = create(items, all, index, label, onClose, onPlay, askParent);
     },
     close: () => session?.close(),
     isOpen: () => !!session,

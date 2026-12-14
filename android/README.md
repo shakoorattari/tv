@@ -7,6 +7,10 @@ After a reviewed merge to main, download strand-tv.apk using the website footer.
 Build locally with JDK 17, Gradle 8.9 and the Android SDK (platform 35). Run `gradle --project-dir android :app:assembleDebug` from the repository root. PR builds attach a separately signed preview package with a distinct application ID. Production signing uses the TV_KEYSTORE and TV_KEY_PASSWORD secrets on the main-only github-pages environment.
 
 
+## Native player for direct files
+
+Direct https video files open in a Media3 player (`NativePlayerActivity`) with hardware decoding and remote or gamepad controls; the web player drives it and gets the position back. YouTube, Drive and videos saved for offline use stay in the page. If the native player cannot open a file, the page player gets one try before an error shows. The [real-device checklist](../docs/DEVICE-TEST.md) lists what still needs a physical TV and phone.
+
 ## Cars (Android Auto and Apple CarPlay)
 
 The Android app registers a media service, so Android Auto lists Strand TV with now-playing artwork, title and play, pause, next, previous and seek controls. Test it with Google's Desktop Head Unit. As a media app it plays sound only; the optional video mode below draws the picture.

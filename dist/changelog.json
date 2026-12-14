@@ -1,6 +1,18 @@
 {
   "web": [
     {
+      "version": "1.20.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Videos now remember where you stopped and carry on from there. Finished videos start over.",
+        "New Watch later bookmark in the player, with its own row on Discover.",
+        "Sleep timer in the player: 15, 30, 45 or 60 minutes, or after this video, then a friendly time to rest screen.",
+        "Parent controls (from the profile button): set a PIN that guards Studio and these settings, and a daily watch limit for each profile. A parent can add 15 minutes with the PIN.",
+        "When you are offline, videos that need the internet are dimmed and labelled. Videos YouTube reports as removed are hidden on this device.",
+        "A weekly check now opens an issue listing removed or private videos."
+      ]
+    },
+    {
       "version": "1.19.0",
       "date": "2026-12-14",
       "changes": [
@@ -198,6 +210,14 @@
     }
   ],
   "android": [
+    {
+      "version": "1.8.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Direct video files now play in a native Android player with hardware decoding and remote or gamepad controls. YouTube videos still play in the page.",
+        "The native player hands the position back, so Continue watching and resume work for it too."
+      ]
+    },
     {
       "version": "1.7.0",
       "date": "2026-12-14",

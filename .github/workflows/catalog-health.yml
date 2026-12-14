@@ -1,0 +1,41 @@
+name: Catalogue health
+
+# Weekly: re-checks every video against YouTube and opens an issue listing removed or private ones.
+# The app also hides a video on a device the first time YouTube reports it gone.
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every video online
+        id: check
+        run: |
+          set +e
+          node scripts/check-catalog.mjs --online > health.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat health.txt
+      - name: Open an issue when something is unavailable
+        if: steps.check.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The weekly catalogue check found problems. Remove or replace these entries in dist/kids-catalog.js."
+            echo
+            echo '```'
+            head -c 60000 health.txt
+            echo '```'
+          } > body.md
+          gh issue create --title "Catalogue health: unavailable videos ($(date +%F))" --body-file body.md

@@ -106,10 +106,13 @@ function listen(button){
  rec.onerror=rec.onend=()=>button.classList.remove('listening');
  try{rec.start()}catch{button.classList.remove('listening')}
 }
+// Offline, only videos saved on this device can play, so the rest say so instead of failing after a tap.
+function needsInternet(video){return !navigator.onLine&&!offline.videos.some(item=>item.url===video.url)}
 function browseCard(video){
- return '<button class="card" data-play="'+esc(video.id)+'"><div class="thumb"><img alt="" loading="lazy" decoding="async" '+
+ const net=needsInternet(video);
+ return '<button class="card'+(net?' needs-net':'')+'" data-play="'+esc(video.id)+'"><div class="thumb"><img alt="" loading="lazy" decoding="async" '+
   (coverId(video)?'data-youtube-cover referrerpolicy="no-referrer" ':'')+'src="'+esc(cover(video))+'"><span class="tag">'+esc(source(video.url).name)+
-  '</span></div><strong>'+esc(ArabicText.fix(video.title))+'</strong><small>'+esc(ArabicText.category(video.category))+'</small></button>';
+  '</span>'+(net?'<span class="net-tag">Needs internet</span>':'')+'</div><strong>'+esc(ArabicText.fix(video.title))+'</strong><small>'+esc(ArabicText.category(video.category))+'</small></button>';
 }
 function showMoreTitles(through=browseLimit,focus=false){
  const grid=$('#browse-grid'),more=$('#browse-more');
@@ -131,12 +134,12 @@ function render(){
  $('#profile').textContent=name[0].toUpperCase();
  $('#profile').title=name;
  browseObserver?.disconnect();
- if(page==='studio')return studio();
+ if(page==='studio')return Care.pin.unlocked()?studio():lockedStudio();
  if(page==='about')return Releases.page(main);
  if(page==='offline')return offlinePage();
  const catalog=browseCatalog();
  if(filter&&!catalog.categories.includes(filter))filter='';
- const titles=ChannelFeeds.videos(catalog);
+ const titles=ChannelFeeds.videos(catalog).filter(v=>!Care.dead.has(v.id));
  const nextPage=JSON.stringify([page,owner(),inPersonal(),filter,query]);
  const samePage=browsePage===nextPage&&Boolean($('#browse-grid'));
  const active=samePage&&main.contains(document.activeElement)?document.activeElement:null;
@@ -173,7 +176,7 @@ function organize(origin){
  Shelves.organizer({show,esc,label:c=>ArabicText.category(c),allCategories:catalog.categories,onChange:render,onClose:()=>(origin.isConnected?origin:document.querySelector('[data-organize]'))?.focus()});
 }
 function play(id,origin,downloads=false){
- const selected=downloads?offline.videos.map(video=>({...video,id:video.key})):ChannelFeeds.videos(browseCatalog());
+ const selected=downloads?offline.videos.map(video=>({...video,id:video.key})):ChannelFeeds.videos(browseCatalog()).filter(v=>!Care.dead.has(v.id));
  const visible=selected.filter(v=>downloads||!filter||v.category===filter);
  const list=visible.some(v=>v.id===id)?visible:[selected.find(v=>v.id===id),...visible];
  if(!list[0])return;
@@ -182,7 +185,7 @@ function play(id,origin,downloads=false){
   const saved=downloads?v:offline.videos.find(item=>item.url===v.url);
   return {id:v.id,title:v.title,description:v.description,poster:cover(v),url:v.url,videoId:s.videoId,list:s.list,media:saved?.key||s.media,embed:s.embed,download:s.media&&!saved?v:null};
  };
- StrandPlayer.open({index:list.findIndex(v=>v.id===id),label:downloads?'Offline videos':filter||'All titles',items:list.map(entry),all:selected.map(entry),
+ StrandPlayer.open({askParent:()=>Care.ask({show,modal},'Time’s up for today. Ask a parent to enter the PIN for more time.'),index:list.findIndex(v=>v.id===id),label:downloads?'Offline videos':filter||'All titles',items:list.map(entry),all:selected.map(entry),
   onPlay:entry=>{if(!downloads)Shelves.recordWatched(entry.id);if(entry.download&&offline.config.limit&&offline.config.auto&&!offlineBusy&&navigator.onLine)offlineAction('save',downloadDetails(entry.download),true)},
   onClose:last=>{
    if(!downloads){
@@ -455,6 +458,10 @@ function addChannel(input=''){
   });
  });
 }
+function lockedStudio(){
+ main.innerHTML='<section class="page"><div class="eyebrow">Library management</div><h1>Studio</h1><p class="muted">Studio is for parents. Enter the parent PIN to edit the library or profiles.</p><div class="actions"><button class="primary" id="studio-unlock">Enter PIN</button></div></section>';
+ $('#studio-unlock').onclick=async()=>{if(await Care.ask({show,modal},'Enter the parent PIN to open Studio.'))render()};
+}
 function studio(){
  const local=!window.STRAND_FIREBASE,personal=inPersonal(),can=local||isAdmin||personal;
  const importable=personal&&(read(key,null)||read('strand.catalog.v1',null));
@@ -551,7 +558,9 @@ $('#profile').onclick=()=>{
   (isAndroid&&window.STRAND_DEVICE_AUTH_URL?'<button id="google-phone">Use a phone or computer</button>':'')+'</div>':
  window.STRAND_FIREBASE?'<p class="muted">Account sign-in is unavailable. Check your connection and try again.</p>':'';
  show('Viewer profiles',account+'<p class="err" id="account-error" role="alert"></p>'+
- (user?'':profiles.items.map(p=>'<div class="row"><span>'+esc(p.name)+'</span><button data-p="'+esc(p.id)+'">'+(p.id===profiles.active?'Selected':'Choose')+'</button></div>').join('')));
+ (user?'':profiles.items.map(p=>'<div class="row"><span>'+esc(p.name)+'</span><button data-p="'+esc(p.id)+'">'+(p.id===profiles.active?'Selected':'Choose')+'</button></div>').join(''))+
+ '<div class="actions"><button id="parent-controls">Parent controls</button></div>');
+ $('#parent-controls').onclick=()=>Care.settings({show,modal,profiles:()=>profiles,onChange:render});
  const accountAction=(selector,action)=>{
   const button=$(selector);
   if(!button)return;
