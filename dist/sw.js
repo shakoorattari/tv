@@ -9,7 +9,7 @@ const mb = 1_000_000;
 const thumbnailLifetime = 30 * 24 * 60 * 60_000;
 const assets = [
   'index.html', 'style.css', 'config.js', 'kids-catalog.js', 'video-editor.js',
-  'care.js', 'player.js', 'releases.js', 'spotlight.js', 'kids-stats.js', 'shelves.js', 'install.js', 'offline.js', 'channels.js', 'community.js', 'app.js', 'firebase.js', 'device-auth.js',
+  'care.js', 'player.js', 'releases.js', 'spotlight.js', 'kids-stats.js', 'shelves.js', 'install.js', 'offline.js', 'channels.js', 'catalog.js', 'community.js', 'admin-catalog.js', 'app.js', 'firebase.js', 'device-auth.js',
   'changelog.json', 'manifest.json', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/icon.svg', 'art/aurora.svg', 'art/coast.svg', 'art/bloom.svg',
 ];
 const firebaseBase = 'https://www.gstatic.com/firebasejs/10.14.1/';
@@ -20,7 +20,7 @@ let activeDownload;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(shellName).then(cache => cache.addAll(assets.map(path => {
-    const versioned = build !== 'STRAND_' + 'SW_BUILD' && /^(?:style\.css|config\.js|kids-catalog\.js|video-editor\.js|care\.js|player\.js|releases\.js|spotlight\.js|kids-stats\.js|shelves\.js|install\.js|offline\.js|channels\.js|community\.js|app\.js)$/.test(path);
+    const versioned = build !== 'STRAND_' + 'SW_BUILD' && /^(?:style\.css|config\.js|kids-catalog\.js|video-editor\.js|care\.js|player\.js|releases\.js|spotlight\.js|kids-stats\.js|shelves\.js|install\.js|offline\.js|channels\.js|catalog\.js|community\.js|admin-catalog\.js|app\.js)$/.test(path);
     return new Request(address(path + (versioned ? '?v=' + build : '')), {cache: 'reload'});
   }))));
 });

@@ -20,7 +20,10 @@ function deviceLibrary(){
  const previous=read('strand.catalog.v1',null);
  return previous?withKids(previous):seed;
 }
-let sharedLibrary=window.STRAND_FIREBASE?read('strand.shared.v1',seed):deviceLibrary();
+// With Firebase, everyone shares one catalogue: the bundle plus imported channel uploads plus admin changes (catalog.js).
+const savedLayers=read('strand.catalog.layers.v1',{});
+let sharedLibrary=window.STRAND_FIREBASE?Catalog.build(seed,savedLayers.overrides,savedLayers.feed):deviceLibrary();
+Shelves.setFeedStats(savedLayers.feed);
 let personalLibrary={categories:[],videos:[]}, library=sharedLibrary, personalError='';
 let profiles=read(pk,{active:'guest',items:[{id:'guest',name:'Guest'}]});
 let filter='',query='',user=null,isAdmin=false,isPanelAdmin=false,cloud=null,cloudError='',ready=!window.STRAND_FIREBASE,dialogOrigin=null;
@@ -465,10 +468,10 @@ function lockedStudio(){
  $('#studio-unlock').onclick=async()=>{if(await Care.ask({show,modal},'Enter the parent PIN to open Studio.'))render()};
 }
 function studio(){
- const local=!window.STRAND_FIREBASE,personal=inPersonal(),can=local||isAdmin||personal;
+ const local=!window.STRAND_FIREBASE,personal=inPersonal(),can=local||personal;
  const importable=personal&&(read(key,null)||read('strand.catalog.v1',null));
- main.innerHTML='<section class="page"><div class="eyebrow">Library management</div><h1>Studio</h1><p class="muted">'+(personal?(personalError?esc(personalError):'My library · Synced to your account'):local?'Device edition · Changes are saved in this browser.':cloudError||(!ready?'Connecting to Firebase…':isAdmin?'Shared library · Administrator':user?'This account has viewer access.':'Sign in with a library administrator account.'))+'</p></section>'+
- (!local&&cloud&&!user?'<button id="auth">Administrator sign-in</button>':'')+
+ main.innerHTML='<section class="page"><div class="eyebrow">Library management</div><h1>Studio</h1><p class="muted">'+(personal?(personalError?esc(personalError):'My library · Synced to your account'):local?'Device edition · Changes are saved in this browser.':cloudError||(!ready?'Connecting to Firebase…':'The shared catalogue that everyone sees is managed in the Admin panel'+(isPanelAdmin?'.':' by the Strand TV admins.')+(user?' Open My library to keep your own list.':'')))+'</p></section>'+
+ (!local&&isPanelAdmin&&!personal?'<div class="actions"><a class="button primary" href="#admin">Open the Admin panel</a></div>':'')+
  (user?'<div class="actions"><button id="catalogue-view">'+(personal?'Open shared library':'Open my library')+'</button>'+
  (importable?'<button id="import-catalogue">Import device library</button>':'')+'</div>':'')+
  (can?'<div class="bar"><h2>Videos</h2><button data-edit="video">Add video</button></div>'+library.videos.map(v=>row(v.title,'video',v.id)).join('')+'<div class="bar"><h2>Categories</h2><button data-edit="category">Add category</button></div>'+library.categories.map(c=>row(c,'category',c)).join(''):'')+
@@ -502,7 +505,7 @@ function importCatalogue(){
 }
 function login(){show('Administrator sign-in','<form><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button class="primary">Sign in</button><p class="err"></p></form>');submit(async d=>cloud.login(d.email,d.password));}
 function submit(fn){const form=body.querySelector('form');form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;try{await fn(Object.fromEntries(new FormData(form)));if(form.isConnected)modal.close();render()}catch(err){form.querySelector('.err').textContent=err.message}finally{btn.disabled=false}}}
-function changeLibrary(fn){if(inPersonal())return cloud.savePersonal(user.uid,fn);if(window.STRAND_FIREBASE){if(!isAdmin)throw Error('Administrator access is required.');return cloud.save(fn)}const next=structuredClone(deviceLibrary());fn(next);localStorage.setItem(key,JSON.stringify(next));sharedLibrary=library=next;}
+function changeLibrary(fn){if(inPersonal())return cloud.savePersonal(user.uid,fn);if(window.STRAND_FIREBASE)throw Error('The shared catalogue is managed in the Admin panel.');const next=structuredClone(deviceLibrary());fn(next);localStorage.setItem(key,JSON.stringify(next));sharedLibrary=library=next;}
 function changeProfiles(fn){
  const previous=owner(),next=structuredClone(read(pk,profiles));
  fn(next);
@@ -542,7 +545,7 @@ function edit(type,id){
  filter='';});}
 function remove(type,id){const scopeAtOpen=inPersonal();show('Remove '+type,'<form><p>Remove “'+esc(type==='video'?library.videos.find(v=>v.id===id)?.title:type==='profile'?profiles.items.find(p=>p.id===id)?.name:id)+'”?</p><div class="actions"><button>Remove</button></div><p class="err"></p></form>');submit(async()=>{if(type==='profile'){changeProfiles(p=>{if(p.items.length===1)throw Error('Keep at least one viewer profile.');p.items=p.items.filter(v=>v.id!==id);if(p.active===id)p.active=p.items[0].id});return}if(scopeAtOpen!==inPersonal())throw Error('The active library changed. Open the editor again.');await changeLibrary(l=>{if(type==='video')l.videos=l.videos.filter(v=>v.id!==id);else{if(l.channels?.some(c=>c.category===id))throw Error('Unfollow channels in this category first.');if(l.videos.some(v=>v.category===id))throw Error('Move or remove videos in this category first.');l.categories=l.categories.filter(c=>c!==id)}});filter='';});}
 main.onsubmit=e=>{if(e.target.id!=='search-form')return;e.preventDefault();runSearch(new FormData(e.target).get('q'))};
-main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return Community.watch(d.live);if(d.admin)return Community.action(d);if(b.id==='search-clear')return runSearch('');if(b.id==='search-voice')return listen(b);if('clearRecent'in d){Shelves.clearHistory();render();return focusTop()}if(b.id==='browse-more')return showMoreTitles(browseLimit,true);if('organize'in d)return organize(b);if('lang'in d){Shelves.setLanguage(d.lang);render();return document.querySelector('[data-lang="'+d.lang+'"]')?.focus()}if('play'in d)play(d.play,b);if('filter'in d){filter=d.filter;render();[...document.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===filter)?.focus()}if(d.edit)edit(d.edit,d.id);if(d.remove)remove(d.remove,d.id);
+main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return Community.watch(d.live);if(d.admin)return Community.action(d);if(d.cat)return AdminCatalog.action(d,b);if(b.id==='search-clear')return runSearch('');if(b.id==='search-voice')return listen(b);if('clearRecent'in d){Shelves.clearHistory();render();return focusTop()}if(b.id==='browse-more')return showMoreTitles(browseLimit,true);if('organize'in d)return organize(b);if('lang'in d){Shelves.setLanguage(d.lang);render();return document.querySelector('[data-lang="'+d.lang+'"]')?.focus()}if('play'in d)play(d.play,b);if('filter'in d){filter=d.filter;render();[...document.querySelectorAll('[data-filter]')].find(b=>b.dataset.filter===filter)?.focus()}if(d.edit)edit(d.edit,d.id);if(d.remove)remove(d.remove,d.id);
  if(d.offlinePlay)play(d.offlinePlay,b,true);
  if(b.getAttribute('aria-disabled')==='true')return;
  if(d.offlineRemove)offlineAction('remove',d.offlineRemove);
@@ -690,6 +693,8 @@ if(window.STRAND_FIREBASE){
    ({user,isAdmin,isPanelAdmin,ready,cloudError,personalError}=state);
    Community.setAdmin(isPanelAdmin);
    sharedLibrary=state.library;
+   Shelves.setFeedStats(state.catalog?.feed);
+   AdminCatalog.update(state.catalog);
    personalLibrary=state.personal;
    library=inPersonal()?personalLibrary:sharedLibrary;
    if(previous!==owner()){
@@ -701,6 +706,7 @@ if(window.STRAND_FIREBASE){
    render();
   },Community);
   Community.connect(cloud);
+  AdminCatalog.connect(cloud);
   render();
  }).catch(()=>{cloudError='Firebase is unavailable. Showing the last shared library on this device.';render()});
 }

@@ -7,7 +7,7 @@ const empty = {categories: [], videos: []};
 // The only accounts that see the admin panel. firestore.rules enforces the same list; change both together.
 const panelAdmins = ['binmushtaq@gmail.com', 'ali.eliteprofast@gmail.com', 'ai.binmushtaq@gmail.com'];
 const isPanelAdmin = user => Boolean(user?.emailVerified && panelAdmins.includes(user.email?.toLowerCase()));
-const sharedKey = 'strand.shared.v1';
+const layersKey = 'strand.catalog.layers.v1';
 const personalKey = uid => 'strand.personal.v1.' + uid;
 
 function cached(key, fallback) {
@@ -36,10 +36,9 @@ function androidCredential() {
 
 export function connect(config, seed, onChange, community) {
   const app = initializeApp(config), auth = getAuth(app), db = getFirestore(app);
-  const shared = doc(db, 'library', 'current');
   const personal = uid => doc(db, 'users', uid, 'library', 'current');
   const state = {
-    library: cached(sharedKey, seed), personal: empty, user: null, isAdmin: false, isPanelAdmin: false,
+    library: seed, catalog: null, personal: empty, user: null, isAdmin: false, isPanelAdmin: false,
     ready: false, cloudError: '', personalError: '',
   };
   const publish = () => onChange({...state});
@@ -74,17 +73,39 @@ export function connect(config, seed, onChange, community) {
     }));
   }, () => community.fail('chat', 'Admin chat is unavailable. Publish the latest firestore.rules.'));
 
-  onSnapshot(shared, {includeMetadataChanges: true}, snap => {
+  // The shared catalogue everyone sees: the bundled titles, plus uploads the hourly channel sync imported,
+  // plus the panel admins' changes, combined by dist/catalog.js. The last copy is kept for offline starts.
+  const blank = {overrides: {}, feed: [], status: {}, channels: [], updatedAt: ''};
+  const layers = {...blank, ...cached(layersKey, {})};
+  const loaded = new Set();
+  const rebuild = () => {
+    state.library = Catalog.build(seed, layers.overrides, layers.feed);
+    state.catalog = {...layers};
+  };
+  rebuild();
+  const listen = (name, take) => onSnapshot(doc(db, 'catalog', name), {includeMetadataChanges: true}, snap => {
     if (snap.metadata.fromCache && !snap.exists()) return;
-    state.library = snap.exists() ? snap.data() : seed;
-    state.ready = true;
-    state.cloudError = '';
-    cache(sharedKey, state.library);
+    take(snap.exists() ? snap.data() : null);
+    loaded.add(name);
+    if (loaded.has('overrides') && loaded.has('feed')) { state.ready = true; state.cloudError = ''; }
+    rebuild();
+    cache(layersKey, layers);
     publish();
   }, () => {
-    state.cloudError = 'Shared library unavailable. Check connectivity and Firestore rules.';
+    state.ready = true;
+    state.cloudError = 'The shared catalogue is unavailable. Showing the copy saved on this device.';
     publish();
   });
+  listen('overrides', data => { layers.overrides = data || {}; });
+  listen('feed', data => {
+    try {
+      const feed = JSON.parse(data?.json || '{}');
+      layers.feed = Array.isArray(feed.videos) ? feed.videos : [];
+      layers.status = feed.status && typeof feed.status === 'object' ? feed.status : {};
+      layers.updatedAt = data?.updatedAt?.toDate?.().toISOString?.() || data?.updatedAt || '';
+    } catch {}
+  });
+  listen('channels', data => { layers.channels = Array.isArray(data?.items) ? data.items : []; });
 
   onAuthStateChanged(auth, user => {
     stopRole();
@@ -141,7 +162,9 @@ export function connect(config, seed, onChange, community) {
       return signInWithCredential(auth, GoogleAuthProvider.credential(token));
     },
     logout: () => signOut(auth),
-    save: mutate => save(shared, seed, mutate),
+    // Changes to the shared catalogue, as a transaction so two admins never overwrite each other.
+    saveCatalog: (name, mutate) => save(doc(db, 'catalog', name),
+      name === 'channels' ? {items: []} : {videos: {}, hidden: [], categories: {}}, mutate),
     saveCommunity: (name, mutate) => save(doc(db, 'community', name), {items: []}, next => mutate(next.items)),
     sendChat(text) {
       const user = auth.currentUser;

@@ -42,7 +42,23 @@ The Firebase console can create and remove Authentication identities. A future m
 
 ## Admin panel
 
-The **Admin** button at the top right appears only for the accounts listed in `dist/firebase.js` (`panelAdmins`) after they sign in with a verified email, which Google sign-in provides. `firestore.rules` enforces the same list, so hiding the button is not the protection. To add or remove an admin, change both files (`scripts/community.test.mjs` checks they match) and publish the rules again. These accounts manage announcements, events, live channels and the admin chat. Editing the video catalogue in Studio still needs the `admins/{uid}` record above.
+The **Admin** button at the top right appears only for the accounts listed in `dist/firebase.js` (`panelAdmins`) after they sign in with a verified email, which Google sign-in provides. `firestore.rules` enforces the same list, so hiding the button is not the protection. To add or remove an admin, change both files (`scripts/community.test.mjs` checks they match) and publish the rules again. These accounts manage the shared catalogue (Videos, Categories and Channels tabs), announcements, events, live channels and the admin chat. Every catalogue change is posted to the admin chat as an activity log.
+
+### The shared catalogue
+
+Everyone sees one catalogue, built on each device by `dist/catalog.js` from three layers that never overwrite each other:
+
+1. **Built in:** `dist/kids-catalog.js`, shipped with each release.
+2. **Imported uploads:** `catalog/feed`, written hourly by `.github/workflows/channels.yml` (`scripts/sync-channels.mjs`). It reads the public uploads feed of every channel in `catalog/channels`, skips titles matching the built-in kid-safety filter (`alwaysExclude` in `scripts/catalog-sources.json`) and the channel's own keywords, checks each video can be embedded, and stores titles exactly as the channel wrote them. It uses no YouTube API quota. On its first run it creates `catalog/channels` from `scripts/catalog-sources.json`.
+3. **Admin changes:** `catalog/overrides`: added and edited videos, hidden videos, and category names, order and visibility.
+
+Because the layers stay separate, a new release or a new upload still reaches everyone, and admin edits survive both. Hiding never deletes anything; it can be undone. A category with no visible videos is not shown to viewers. Studio now edits only the device edition (no Firebase) and each signed-in person's own My library.
+
+| Record | Contents | Access |
+|---|---|---|
+| `catalog/overrides` | `videos` (changes by video ID), `hidden`, `categories` (`order`, `hidden`, `added`, `renamed`) | Everyone reads, panel admins write |
+| `catalog/channels` | `items`: channel ID, name, category, language, include and exclude keywords, enabled | Everyone reads, panel admins write |
+| `catalog/feed` | `json`: imported videos (newest first, at most 1,500) and each channel's last check | Everyone reads, only the hourly job writes |
 
 **Firestore rules** are published by `.github/workflows/rules.yml` whenever `firestore.rules` changes on main (`scripts/publish-rules.mjs`). It uses the `FIREBASE_SERVICE_ACCOUNT` secret, whose service account needs the **Firebase Rules Admin** role. Without that role the workflow fails and the rules must be published in the Firebase console; until they are, the panel reports that changes are refused.
 

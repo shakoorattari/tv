@@ -19,7 +19,13 @@ const Shelves = (() => {
 
   // Bundled stats are the fallback; fresher ones published to Firestore by the scheduled job win per title.
   let live = {};
-  const stats = id => live[id] || (typeof kidsStats === 'object' && kidsStats[id]) || null;
+  // Uploads the channel sync imported carry their publish date, so they appear under Latest videos right away.
+  let feedStats = {};
+  const stats = id => live[id] || (typeof kidsStats === 'object' && kidsStats[id]) || feedStats[id] || null;
+  function setFeedStats(feed) {
+    feedStats = {};
+    for (const v of Array.isArray(feed) ? feed : []) if (/^\d{4}-\d{2}-\d{2}$/.test(v?.published || '')) feedStats[v.id] = [v.published, 0];
+  }
   const LIVE_KEY = 'strand.stats.v1', LIVE_TTL = 6 * 36e5;
   const valid = ([date, views]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(views) && views >= 0;
   const accept = data => {
@@ -223,5 +229,5 @@ const Shelves = (() => {
     });
   }
 
-  return {html, loadLive, recordWatched, clearHistory, matches, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
+  return {html, loadLive, setFeedStats, recordWatched, clearHistory, matches, languageBar, categories, setLanguage, inLanguage, organizer, hiddenCount, get language() { return prefs.language; }};
 })();
