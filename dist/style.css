@@ -270,16 +270,34 @@ footer .version-link:hover{color:#edf4ed}
 .live-tag{position:absolute;top:9px;left:9px;border-radius:4px;background:#d32f2f;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;padding:3px 8px}
 .notice{display:grid;gap:8px;justify-items:start;padding:16px 18px;border-radius:14px;background:#19262a;border:1px solid #2c3b3d;overflow-wrap:anywhere}
 .notice small{color:#a7b7af}.notice .notice-when{color:#baf3a6;font-weight:650}
-.admin-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:clamp(22px,4vw,56px);align-items:start}
 .row-detail{display:block;color:#a7b7af;font-size:13px}
-.admin-chat{position:sticky;top:12px;margin-top:30px;padding:18px;border-radius:14px;background:#152327;border:1px solid #344849}
-.admin-chat h2{font-size:22px;margin-bottom:4px}
-#chat-log{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;align-content:start;height:min(46vh,380px);overflow-y:auto}
-#chat-log li{display:grid;gap:2px;padding:8px 12px;border-radius:10px;background:#1d292c;overflow-wrap:anywhere}
-#chat-log li.mine{background:#26403a}
-#chat-log small{color:#a7b7af;font-size:12px}
-#chat-form{display:flex;gap:8px}#chat-form input{flex:1;min-width:0;cursor:text}
-@media(max-width:820px){.admin-layout{grid-template-columns:minmax(0,1fr)}.admin-chat{position:static}}
+#admin-page{max-width:900px;margin:auto}
+/* Floating admin chat. It stays below the video player (z-index 900) and dialogs. */
+#admin-chat{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+#admin-chat>*{pointer-events:auto}
+body:has(.app-banner) #admin-chat{bottom:150px}
+body:has(#admin-chat) footer{padding-bottom:92px}
+#chat-toggle{position:relative;display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#baf3a6;color:#16251c;box-shadow:0 10px 28px #000a;transition:transform .15s}
+#chat-toggle:hover,#chat-toggle:focus-visible{background:#d0ffc1;transform:scale(1.07)}
+#chat-toggle svg{width:27px;height:27px;fill:currentColor}
+#chat-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#d32f2f;color:#fff;font-size:12px;font-weight:800;line-height:22px}
+#chat-badge[hidden],#chat-panel[hidden]{display:none}
+#chat-panel{display:flex;flex-direction:column;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 120px));height:min(520px,calc(100dvh - 120px));overflow:hidden;border-radius:18px;background:#111d21;border:1px solid #344849;box-shadow:0 22px 60px #000c;animation:chat-in .18s ease-out}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#1a2a2e;border-bottom:1px solid #344849}
+.chat-head h2{font-size:18px}.chat-head small{color:#a7b7af;font-size:12px}
+#chat-close{width:34px;height:34px;padding:0;border-radius:50%;flex:none}
+#chat-log{flex:1;min-height:0;list-style:none;margin:0;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+#chat-log li{display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;max-width:82%;gap:3px}
+#chat-log li span{padding:8px 13px;border-radius:16px 16px 16px 4px;background:#263639;overflow-wrap:anywhere}
+#chat-log li small{color:#93a5a0;font-size:11px;padding:0 4px}
+#chat-log li.mine{align-self:flex-end;align-items:flex-end}
+#chat-log li.mine span{border-radius:16px 16px 4px 16px;background:#baf3a6;color:#16251c}
+#chat-log li.chat-empty{align-self:center;margin:auto;color:#93a5a0;text-align:center}
+#chat-error:not(:empty){padding:6px 14px;font-size:13px;color:#ffcbad}
+#chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid #344849}
+#chat-form input{flex:1;min-width:0;cursor:text;border-radius:999px}#chat-form button{border-radius:999px}
+@keyframes chat-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#chat-panel{animation:none}#chat-toggle{transition:none}}
 @media(max-width:500px){#admin-link:not([hidden])+#profile{margin-left:8px}}
 .care-check{display:flex;align-items:center;gap:10px}.care-check input{width:auto}
 /* Admin panel tabs and the catalogue editor (admin-catalog.js) */

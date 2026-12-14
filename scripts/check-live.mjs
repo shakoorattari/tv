@@ -1,7 +1,7 @@
 // Checks which channels in Firestore community/live are streaming and writes the answer to community/liveStatus,
 // which every device reads. Run every ten minutes by .github/workflows/live.yml, so viewers' devices never call
-// the YouTube API themselves and the daily quota stays small (one unit per channel per run).
-// Uses only documented sources: each channel's public uploads feed and the YouTube Data API videos.list.
+// the YouTube API themselves and the daily quota stays small (two units per channel per run).
+// Uses only documented sources: each channel's uploads playlist and public feeds, and the Data API videos.list.
 //   FIREBASE_SERVICE_ACCOUNT='<json>' YOUTUBE_API_KEY=… node scripts/check-live.mjs [--dry]
 import {pathToFileURL} from 'node:url';
 import {accessToken, serviceAccount} from './google-auth.mjs';
@@ -18,6 +18,30 @@ export function pickLive(candidates, videos) {
 
 export function feedIds(xml) {
   return [...xml.matchAll(/<yt:videoId>([\w-]{11})<\/yt:videoId>/g)].map(match => match[1]);
+}
+
+// The videos that could be the current stream. YouTube's channel feed is sometimes empty for a channel that is
+// streaming, so the uploads playlist is read too, through the API and through its feed.
+export async function findCandidates(channel, {key, referer = '', request = fetch}) {
+  const uploads = 'UU' + channel.id.slice(2);
+  const get = async (url, headers = {}) => {
+    const res = await request(url, {headers, signal: AbortSignal.timeout(15000)});
+    if (!res.ok) throw Error('YouTube answered HTTP ' + res.status);
+    return res;
+  };
+  const feed = async query => feedIds(await (await get('https://www.youtube.com/feeds/videos.xml?' + query)).text());
+  const playlist = async () => {
+    const query = new URLSearchParams({part: 'contentDetails', playlistId: uploads, maxResults: '50', key});
+    const res = await get('https://www.googleapis.com/youtube/v3/playlistItems?' + query, referer ? {referer} : {});
+    return ((await res.json()).items || []).map(item => item.contentDetails?.videoId);
+  };
+  const results = await Promise.allSettled([playlist(), feed('playlist_id=' + uploads), feed('channel_id=' + channel.id)]);
+  const pinned = /^[\w-]{11}$/.test(channel.videoId || '') ? channel.videoId : '';
+  const ids = [...new Set([pinned, ...results.flatMap(result => result.value || [])].filter(Boolean))].slice(0, 50);
+  // With nothing to look at and a source that failed, "not live" would be a guess.
+  const failure = results.find(result => result.status === 'rejected');
+  if (!ids.length && failure) throw failure.reason;
+  return ids;
 }
 
 async function main() {
@@ -40,10 +64,7 @@ async function main() {
   const status = {};
   for (const channel of channels) {
     try {
-      const feed = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + channel.id, {signal: AbortSignal.timeout(15000)});
-      const recent = feed.ok ? feedIds(await feed.text()) : [];
-      const pinned = /^[\w-]{11}$/.test(channel.videoId || '') ? [channel.videoId] : [];
-      const candidates = [...new Set([...pinned, ...recent])].slice(0, 50);
+      const candidates = await findCandidates(channel, {key, referer});
       if (!candidates.length) { status[channel.id] = {videoId: '', title: ''}; continue; }
       const query = new URLSearchParams({part: 'snippet', id: candidates.join(','), key});
       const api = await fetch('https://www.googleapis.com/youtube/v3/videos?' + query, {headers: referer ? {referer} : {}, signal: AbortSignal.timeout(15000)});
