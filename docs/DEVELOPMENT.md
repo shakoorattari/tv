@@ -44,14 +44,15 @@ The Firebase console can create and remove Authentication identities. A future m
 
 The **Admin** button at the top right appears only for the accounts listed in `dist/firebase.js` (`panelAdmins`) after they sign in with a verified email, which Google sign-in provides. `firestore.rules` enforces the same list, so hiding the button is not the protection. To add or remove an admin, change both files (`scripts/community.test.mjs` checks they match) and publish the rules again. These accounts manage announcements, events, live channels and the admin chat. Editing the video catalogue in Studio still needs the `admins/{uid}` record above.
 
-**Publish `firestore.rules`** in the Firebase console after deploying this feature. The deploy workflow does not publish them, and until then the panel reports that changes are refused.
+**Firestore rules** are published by `.github/workflows/rules.yml` whenever `firestore.rules` changes on main (`scripts/publish-rules.mjs`). It uses the `FIREBASE_SERVICE_ACCOUNT` secret, whose service account needs the **Firebase Rules Admin** role. Without that role the workflow fails and the rules must be published in the Firebase console; until they are, the panel reports that changes are refused.
 
 | Record | Contents | Access |
 |---|---|---|
 | `community/announcements`, `community/events`, `community/live` | `items`, up to 50 entries | Everyone reads, panel admins write |
+| `community/liveStatus` | Which live channels are streaming, as JSON, and when that was checked | Everyone reads, only the scheduled job writes |
 | `adminChat/{id}` | Sender, text and time | Panel admins read and send. No edits or deletes from the app |
 
-Live detection runs in the browser with `STRAND_YOUTUBE_API_KEY`: 3 quota units per channel per check, at most once every ten minutes per device while Discover or the panel is open. The default daily quota of 10,000 units is shared by all viewers and the channel upload feeds, so watch usage in Google Cloud as the audience grows.
+Live detection runs once for everyone, not on each device: `.github/workflows/live.yml` runs `scripts/check-live.mjs` every ten minutes. It reads each channel's public uploads feed, asks the YouTube Data API `videos.list` which of those videos (plus any pinned live link) is live, and writes the answer to `community/liveStatus`, which devices read. That costs one quota unit per channel per run, about 144 a day per channel, however many people watch. Set the secret `YOUTUBE_SERVER_API_KEY` to a key restricted to the YouTube Data API (not to a website); without it the job uses `STRAND_YOUTUBE_API_KEY` and sends the site's address as referrer. A new channel shows its status after the next run. Parents can hide the Live now row in Parent controls. Events more than a day old drop off Discover but stay in the panel, marked Past.
 
 ## Enable Google profiles and sync
 

@@ -2,8 +2,7 @@
 // Announcements, events and live YouTube channels shown on Discover, plus the admin panel that edits them.
 // Who counts as an admin is decided in firebase.js and enforced by firestore.rules; this file only draws.
 const Community = (() => {
-  const CACHE = 'strand.community.v1', STATUS = 'strand.live.v1';
-  const LIVE_EVERY = 10 * 60_000, RETRY = 60_000;
+  const CACHE = 'strand.community.v1', STATUS = 'strand.live.v2', PAST = 864e5;
   const NAMES = {announcements: 'announcement', events: 'event', live: 'live channel'};
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
@@ -11,9 +10,9 @@ const Community = (() => {
   const clean = value => ({announcements: list(value?.announcements), events: list(value?.events), live: list(value?.live)});
 
   let data = clean(window.STRAND_FIREBASE ? read(CACHE, null) : null);
-  let status = read(STATUS, {});
+  // Live status comes from the scheduled check (scripts/check-live.mjs) through Firestore; devices never call YouTube.
+  let {channels: status = {}, checkedAt = ''} = read(STATUS, {});
   let cloud = null, admin = false, chat = [], errors = {};
-  const checking = new Set();
 
   const when = value => {
     const date = new Date(value);
@@ -22,7 +21,9 @@ const Community = (() => {
   const link = value => { try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } };
   const lines = text => esc(text).replace(/\n/g, '<br>');
   const thumbnail = videoId => 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
-  const onAir = () => data.live.filter(channel => status[channel.id]?.videoId);
+  // Parents can hide live streams in Parent controls.
+  const onAir = () => Care.prefs.live() ? data.live.filter(channel => status[channel.id]?.videoId) : [];
+  const upcoming = item => !item.when || Date.parse(item.when) > Date.now() - PAST;
 
   // Discover
 
@@ -34,7 +35,7 @@ const Community = (() => {
     }).join('');
     const announcements = data.announcements.map(item => '<article class="notice" tabindex="0"><strong>' + esc(item.title) + '</strong><p>' +
       lines(item.body) + '</p><small>' + esc(when(item.updatedAt)) + '</small></article>').join('');
-    const events = [...data.events].sort((a, b) => String(a.when).localeCompare(String(b.when))).map(item => {
+    const events = data.events.filter(upcoming).sort((a, b) => String(a.when).localeCompare(String(b.when))).map(item => {
       const url = link(item.url);
       return '<article class="notice" tabindex="0"><strong>' + esc(item.title) + '</strong><small class="notice-when">' +
         esc([when(item.when), item.where].filter(Boolean).join(' · ')) + '</small><p>' + lines(item.details) + '</p>' +
@@ -56,54 +57,15 @@ const Community = (() => {
       onClose: () => document.querySelector('[data-live="' + CSS.escape(id) + '"]')?.focus({preventScroll: true})});
   }
 
-  // Live detection. A check costs 3 YouTube API units per channel, so results are kept for ten minutes.
-
-  async function findLive(channel) {
-    const uploads = 'UU' + channel.id.slice(2), streams = 'UULV' + channel.id.slice(2);
-    const ids = playlistId => ChannelFeeds.api('playlistItems', {part: 'contentDetails', playlistId, maxResults: 50})
-      .then(items => items.map(item => item.contentDetails?.videoId));
-    // The live-streams playlist finds long-running streams that have dropped out of the latest uploads.
-    // It is not a documented YouTube feature, so the uploads list and the pinned link back it up.
-    const results = await Promise.allSettled([ids(streams), ids(uploads)]);
-    const [live, recent] = results.map(result => result.value || []);
-    if (!channel.videoId && results.every(result => result.status === 'rejected')) throw results[1].reason;
-    const candidates = [...new Set([channel.videoId, ...live.slice(0, 30), ...recent.slice(0, 19)].filter(Boolean))].slice(0, 50);
-    if (!candidates.length) return null;
-    const videos = await ChannelFeeds.api('videos', {part: 'snippet', id: candidates.join(',')});
-    const found = candidates.map(id => videos.find(video => video.id === id)).find(video => video?.snippet?.liveBroadcastContent === 'live');
-    return found ? {videoId: found.id, title: found.snippet.title} : null;
-  }
-
-  async function check(force = false) {
-    const page = location.hash.slice(1);
-    if (document.hidden || !navigator.onLine || !window.STRAND_YOUTUBE_API_KEY || !['', 'home', 'admin'].includes(page)) return;
-    await Promise.all(data.live.map(async channel => {
-      const saved = status[channel.id];
-      const key = channel.id + '|' + (channel.videoId || '');
-      if (checking.has(key) || (!force && saved?.key === key && Date.now() < saved.next)) return;
-      checking.add(key);
-      try {
-        status[channel.id] = {...await findLive(channel), key, next: Date.now() + LIVE_EVERY};
-      } catch {
-        status[channel.id] = {...saved, key, error: true, next: Date.now() + RETRY};
-      } finally {
-        checking.delete(key);
-      }
-      write(STATUS, status);
-      paint();
-    }));
-  }
-
   // Admin panel
 
   const liveLabel = channel => {
-    if (!window.STRAND_YOUTUBE_API_KEY) return 'Live status needs the YouTube API key';
-    const now = status[channel.id];
-    return !now ? 'Checking…' : now.videoId ? '● Live now' : now.error ? 'Couldn’t check YouTube' : 'Not live';
+    const now = status[channel.id], at = checkedAt ? ' · checked ' + when(checkedAt) : '';
+    return !now ? 'Waiting for the next check (every 10 minutes)' : (now.videoId ? '● Live now' : now.error ? 'Couldn’t check YouTube' : 'Not live') + at;
   };
 
   function rows(kind) {
-    const detail = {announcements: item => when(item.updatedAt), events: item => when(item.when), live: liveLabel}[kind];
+    const detail = {announcements: item => when(item.updatedAt), events: item => (upcoming(item) ? '' : 'Past, hidden from Discover · ') + when(item.when), live: liveLabel}[kind];
     return data[kind].map(item => '<div class="row"><span>' + esc(item.title) + '<small class="row-detail">' + esc(detail(item)) + '</small></span>' +
       '<button data-admin="edit" data-kind="' + kind + '" data-id="' + esc(item.id) + '" aria-label="Edit ' + esc(item.title) + '">Edit</button>' +
       '<button data-admin="remove" data-kind="' + kind + '" data-id="' + esc(item.id) + '" aria-label="Remove ' + esc(item.title) + '">Remove</button></div>').join('') ||
@@ -146,12 +108,11 @@ const Community = (() => {
         '<p class="err" id="admin-error" role="alert"></p><div class="admin-layout"><div>' +
         section('announcements', 'Announcements', 'Add announcement', 'Everyone sees these on Discover.') +
         section('events', 'Events', 'Add event', 'Date, place and details, shown on Discover.') +
-        section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. Status refreshes every 10 minutes. Some broadcasters stream from a separate channel: for Madani Channel add @MadaniChannelUrduLive, not the main channel.') +
+        section('live', 'Live channels', 'Add channel', 'A channel appears under Live now on Discover while it is streaming. A scheduled check updates the status every 10 minutes, so a new channel can take that long to show. Some broadcasters stream from a separate channel: for Madani Channel add @MadaniChannelUrduLive, not the main channel.') +
         '</div><aside class="admin-chat" aria-labelledby="chat-heading"><h2 id="chat-heading">Admin chat</h2><p class="muted">Tell the other admins what you changed. Only admins can read this.</p>' +
         '<ol id="chat-log" tabindex="0" aria-live="polite"></ol><form id="chat-form"><input name="text" maxlength="500" required autocomplete="off" aria-label="Message" placeholder="I changed…"><button class="primary">Send</button></form></aside></div></div>';
     }
     paint();
-    check();
   }
 
   function sendChat(form) {
@@ -207,7 +168,6 @@ const Community = (() => {
         else if (items.length >= 50) throw Error('Remove an old entry first. The limit is 50.');
         else items.unshift(next);
       });
-      if (kind === 'live') delete status[next.id];
     });
   }
 
@@ -230,7 +190,12 @@ const Community = (() => {
     data = clean(next);
     write(CACHE, data);
     paint();
-    check();
+  }
+  function setLive(channels, at) {
+    status = channels && typeof channels === 'object' ? channels : {};
+    checkedAt = at;
+    write(STATUS, {channels: status, checkedAt});
+    paint();
   }
   function setAdmin(value) {
     admin = value;
@@ -239,10 +204,8 @@ const Community = (() => {
   function setChat(next) { chat = next; errors.chat = ''; paint(); }
   function fail(source, message) { errors[source] = message; paint(); }
 
-  setInterval(check, RETRY);
-  window.addEventListener('online', () => check());
-  document.addEventListener('visibilitychange', () => check());
-  window.addEventListener('hashchange', () => check());
+  // Past events drop off Discover without waiting for a Firebase update.
+  setInterval(paint, 30 * 60_000);
 
-  return {home, watch, check, adminPage, action, sendChat, connect, update, setAdmin, setChat, fail};
+  return {home, watch, adminPage, action, sendChat, connect, update, setAdmin, setChat, setLive, fail};
 })();

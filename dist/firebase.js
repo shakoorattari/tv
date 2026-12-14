@@ -61,6 +61,12 @@ export function connect(config, seed, onChange, community) {
       if (Object.keys(notices).length === 3) community.update(notices);
     }, () => community.fail(name, 'Community updates are unavailable. Publish the latest firestore.rules.'));
   }
+  // Which live channels are streaming, published every ten minutes by the scheduled check.
+  onSnapshot(doc(db, 'community', 'liveStatus'), snap => {
+    const value = snap.data();
+    if (!value) return;
+    try { community.setLive(JSON.parse(value.json || '{}'), value.updatedAt?.toDate?.().toISOString() || ''); } catch {}
+  }, () => {});
   const listenToChat = () => onSnapshot(query(collection(db, 'adminChat'), orderBy('createdAt'), limitToLast(100)), snap => {
     community.setChat(snap.docs.map(message => {
       const value = message.data({serverTimestamps: 'estimate'});

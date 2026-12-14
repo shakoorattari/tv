@@ -7,8 +7,9 @@ service cloud.firestore {
         && request.auth.token.email.lower() in ['binmushtaq@gmail.com', 'ali.eliteprofast@gmail.com', 'ai.binmushtaq@gmail.com'];
     }
     // Announcements, events and live channels: everyone reads, only panel admins write.
+    // liveStatus is written only by the scheduled live check (scripts/check-live.mjs), through the service account.
     match /community/{name} {
-      allow get: if name in ['announcements', 'events', 'live'];
+      allow get: if name in ['announcements', 'events', 'live', 'liveStatus'];
       allow create, update: if name in ['announcements', 'events', 'live'] && isPanelAdmin()
         && request.resource.data.keys().hasOnly(['items'])
         && request.resource.data.items is list

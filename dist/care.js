@@ -124,6 +124,13 @@ const Care = (() => {
     });
   }
 
+  // Device-wide choices a parent makes in Parent controls.
+  const PREFS = 'strand.parent.prefs.v1';
+  const prefs = {
+    live: () => read(PREFS, {}).live !== false,
+    setLive(on) { write(PREFS, {...read(PREFS, {}), live: Boolean(on)}); },
+  };
+
   const LIMIT_CHOICES = [[0, 'No limit'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [90, '1½ hours'], [120, '2 hours']];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
@@ -139,6 +146,7 @@ const Care = (() => {
         '<div class="actions"><button class="primary">' + (pin.isSet() ? 'Change PIN' : 'Set PIN') + '</button>' +
         (pin.isSet() ? '<button type="button" data-care="remove-pin">Remove PIN</button>' : '') + '</div></form>' +
         '<h3>Daily watch limit</h3><p class="muted">' + (pin.isSet() ? 'When time is up, a parent can add 15 minutes with the PIN.' : 'Set a PIN first, or a child could simply turn the limit off.') + '</p>' + limits +
+        '<h3>Live streams</h3><label class="care-check"><input type="checkbox" data-care-live' + (prefs.live() ? ' checked' : '') + '> Show the Live now row on Discover</label>' +
         '<h3>Privacy</h3><div class="actions"><button type="button" data-care="clear">Clear watch history and resume points</button><button type="button" data-care="show-dead">Show hidden unavailable videos</button></div>' +
         '<p class="err" role="alert">' + esc(message) + '</p><p class="muted" role="status" id="care-status"></p>');
       const root = modal.querySelector('#body') || modal;
@@ -150,6 +158,7 @@ const Care = (() => {
         select.disabled = !pin.isSet();
         select.onchange = () => { time.setLimit(select.dataset.careLimit, Number(select.value)); root.querySelector('#care-status').textContent = 'Saved.'; };
       });
+      root.querySelector('[data-care-live]').onchange = e => { prefs.setLive(e.target.checked); onChange?.(); root.querySelector('#care-status').textContent = 'Saved.'; };
       root.querySelectorAll('[data-care]').forEach(button => button.onclick = () => {
         const what = button.dataset.care, status = root.querySelector('#care-status');
         if (what === 'remove-pin') { pin.remove(); return draw(); }
@@ -160,5 +169,5 @@ const Care = (() => {
     draw();
   }
 
-  return {resume, later, dead, time, pin, ask, settings};
+  return {resume, later, dead, time, pin, prefs, ask, settings};
 })();
