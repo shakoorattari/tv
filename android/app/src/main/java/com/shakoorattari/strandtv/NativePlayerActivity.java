@@ -58,7 +58,6 @@ public final class NativePlayerActivity extends Activity {
         if (url == null || !url.startsWith("https://")) { finish(); return; }
         PlayerView view = new PlayerView(this);
         view.setBackgroundColor(0xFF000000);
-        view.setControllerShowTimeoutMs(4000);
         setContentView(view);
         view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
