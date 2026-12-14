@@ -115,7 +115,7 @@ const StrandPlayer = (() => {
     };
   }
 
-  function file(host, emit) {
+  function webFile(host, emit) {
     const video = document.createElement('video');
     video.playsInline = true;
     video.preload = 'auto';
@@ -136,7 +136,65 @@ const StrandPlayer = (() => {
       time: () => video.currentTime || 0,
       duration: () => Number.isFinite(video.duration) ? video.duration : 0,
       captions() {},
+      stop() { video.pause(); video.removeAttribute('src'); video.load(); },
       destroy() { host.replaceChildren(); video.removeAttribute('src'); video.load(); },
+    };
+  }
+
+  // The Android app plays direct https files in a native Media3 player (hardware decoding, remote and gamepad
+  // controls). Files saved for offline use come from the page's own cache, so those stay in the web player.
+  const nativeOk = item => !!window.StrandNative && /^https:\/\//.test(item.media || '');
+  function nativeFile(emit) {
+    const send = message => window.StrandNative.postMessage(JSON.stringify(message));
+    let url = '', title = '', at = 0, length = 0, open = false;
+    window.strandNativeEvent = (name, t, d) => {
+      if (Number.isFinite(t)) at = t;
+      if (d > 0) length = d;
+      if (name === 'tick') return;
+      if (name === 'playing') { open = true; emit('playing'); }
+      else if (name === 'buffering') emit('buffering');
+      else if (name === 'paused') emit('paused');
+      else if (name === 'ended') { open = false; emit('ended'); }
+      else if (name === 'closed') { open = false; emit('paused'); }
+      else if (name === 'error') { open = false; emit('error', 'file'); }
+    };
+    const start = () => send({cmd: 'play', url, title, position: at});
+    return {
+      load(next) { url = next.media; title = next.title; at = 0; length = 0; start(); },
+      play() { if (open) send({cmd: 'resume'}); else start(); },
+      // A web-side pause (sleep timer, screen-time limit) closes the native screen so the web page shows its own message.
+      pause() { if (open) send({cmd: 'close'}); },
+      seek(t) { at = t; if (open) send({cmd: 'seek', position: t}); },
+      time: () => at,
+      duration: () => length,
+      stop() { if (open) send({cmd: 'close'}); open = false; },
+    };
+  }
+
+  function file(host, emit) {
+    const web = webFile(host, emit);
+    let native = null, active = web, current = null, fellBack = false;
+    // If the native player can't open a file, the web player gets one try before the viewer sees an error.
+    const nativeEmit = (event, data) => {
+      if (event === 'error' && active !== web && !fellBack) { fellBack = true; active = web; return web.load(current); }
+      emit(event, data);
+    };
+    return {
+      kind: 'file',
+      load(next) {
+        current = next;
+        fellBack = false;
+        const target = nativeOk(next) ? (native ??= nativeFile(nativeEmit)) : web;
+        if (target !== active) { active.stop?.(); active = target; }
+        active.load(next);
+      },
+      play: () => active.play(),
+      pause: () => active.pause(),
+      seek: t => active.seek(t),
+      time: () => active.time(),
+      duration: () => active.duration(),
+      captions() {},
+      destroy() { native?.stop(); delete window.strandNativeEvent; web.destroy(); },
     };
   }
 

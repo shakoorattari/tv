@@ -44,6 +44,8 @@
                 <category android:name="androidx.car.app.category.NAVIGATION"/>
             </intent-filter>
         </service>
+        <activity android:name=".NativePlayerActivity" android:exported="false" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"/>
         <provider android:name=".ApkProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true"/>
     </application>

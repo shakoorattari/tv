@@ -211,6 +211,14 @@
   ],
   "android": [
     {
+      "version": "1.8.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Direct video files now play in a native Android player with hardware decoding and remote or gamepad controls. YouTube videos still play in the page.",
+        "The native player hands the position back, so Continue watching and resume work for it too."
+      ]
+    },
+    {
       "version": "1.7.0",
       "date": "2026-12-14",
       "changes": [

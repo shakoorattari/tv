@@ -139,6 +139,13 @@ public final class TvActivity extends Activity {
                 if (!mainFrame || !isStrandPage(view.getUrl()) || message.getData() == null) return;
                 car.update(message.getData());
             });
+        NativePlayerActivity.events = (name, positionMs, durationMs) -> runOnUiThread(() -> browser.evaluateJavascript(
+            "window.strandNativeEvent&&window.strandNativeEvent(" + JSONObject.quote(name) + "," + (positionMs / 1000.0) + "," + (durationMs / 1000.0) + ")", null));
+        WebViewCompat.addWebMessageListener(browser, "StrandNative",
+            Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
+                if (!mainFrame || !isStrandPage(view.getUrl()) || message.getData() == null) return;
+                handleNative(message.getData());
+            });
         WebViewCompat.addWebMessageListener(browser, "StrandVoice",
             Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
                 if (!mainFrame || !isStrandPage(view.getUrl()) || !"listen".equals(message.getData())) return;
@@ -150,6 +157,30 @@ public final class TvActivity extends Activity {
                 if (!mainFrame || !isStrandPage(view.getUrl()) || !"sign-in".equals(message.getData())) return;
                 signInWithGoogle(BuildConfig.GOOGLE_CLIENT_ID, reply);
             });
+    }
+
+    /** The web player asks for native playback of a direct file, or sends a command to the open native player. */
+    private void handleNative(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            String cmd = o.optString("cmd");
+            long position = (long) (o.optDouble("position", 0) * 1000);
+            if ("play".equals(cmd)) {
+                String url = o.optString("url");
+                if (!url.startsWith("https://")) return;
+                if (NativePlayerActivity.isOpen()) { NativePlayerActivity.command("close", 0); }
+                NativePlayerActivity.launching = true;
+                try {
+                    startActivity(new Intent(this, NativePlayerActivity.class).putExtra("url", url)
+                        .putExtra("title", o.optString("title")).putExtra("position", position));
+                } catch (RuntimeException failed) {
+                    NativePlayerActivity.launching = false;
+                    NativePlayerActivity.events.on("error", 0, 0);
+                }
+            } else {
+                NativePlayerActivity.command(cmd, position);
+            }
+        } catch (Exception ignored) { /* malformed message from the page */ }
     }
 
     private static final int VOICE_REQUEST = 4721;
@@ -306,7 +337,7 @@ public final class TvActivity extends Activity {
         });
     }
     // Audio keeps going with the screen off while a car or Bluetooth session is playing.
-    @Override protected void onPause() { if (!CarSession.get(this).isPlaying()) browser.onPause(); super.onPause(); }
+    @Override protected void onPause() { if (!CarSession.get(this).isPlaying() && !NativePlayerActivity.isOpen()) browser.onPause(); super.onPause(); }
     @Override protected void onResume() {
         super.onResume();
         browser.onResume();
@@ -318,6 +349,7 @@ public final class TvActivity extends Activity {
         if (googleRequest != null) googleRequest.cancel();
         CarSession.get(this).detach(carCommands);
         if (current == this) current = null;
+        NativePlayerActivity.events = null;
         updater.close();
         leaveFullscreen();
         if (browser.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) browser.getParent()).removeView(browser);
