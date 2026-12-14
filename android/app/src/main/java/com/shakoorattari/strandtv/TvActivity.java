@@ -55,6 +55,8 @@ public final class TvActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private Updater updater;
     private CancellationSignal googleRequest;
+    private final CarSession.Commands carCommands = (name, value) -> runOnUiThread(() -> { browser.onResume(); browser.evaluateJavascript(
+        "window.strandMediaCommand&&window.strandMediaCommand(" + JSONObject.quote(name) + "," + value + ")", null); });
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -127,6 +129,13 @@ public final class TvActivity extends Activity {
                     setRequestedOrientation("landscape".equals(action)
                         ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
                 }
+            });
+        CarSession car = CarSession.get(this);
+        car.attach(carCommands);
+        WebViewCompat.addWebMessageListener(browser, "StrandMedia",
+            Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
+                if (!mainFrame || !isStrandPage(view.getUrl()) || message.getData() == null) return;
+                car.update(message.getData());
             });
         WebViewCompat.addWebMessageListener(browser, "StrandVoice",
             Collections.singleton(ORIGIN), (view, message, origin, mainFrame, reply) -> {
@@ -278,7 +287,8 @@ public final class TvActivity extends Activity {
             else Toast.makeText(this, "Press Back again to exit", Toast.LENGTH_SHORT).show();
         });
     }
-    @Override protected void onPause() { browser.onPause(); super.onPause(); }
+    // Audio keeps going with the screen off while a car or Bluetooth session is playing.
+    @Override protected void onPause() { if (!CarSession.get(this).isPlaying()) browser.onPause(); super.onPause(); }
     @Override protected void onResume() {
         super.onResume();
         browser.onResume();
@@ -288,6 +298,7 @@ public final class TvActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if (googleRequest != null) googleRequest.cancel();
+        CarSession.get(this).detach(carCommands);
         updater.close();
         leaveFullscreen();
         screen.removeView(browser);

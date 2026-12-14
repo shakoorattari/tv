@@ -1,6 +1,13 @@
 {
   "web": [
     {
+      "version": "1.19.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Playing video now shows its title and artwork on the lock screen, Bluetooth and car displays, with play, pause, next, previous and seek buttons that work."
+      ]
+    },
+    {
       "version": "1.18.0",
       "date": "2026-12-13",
       "changes": [
@@ -191,6 +198,14 @@
     }
   ],
   "android": [
+    {
+      "version": "1.7.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Android Auto: Strand TV now appears as a media app with now-playing artwork and controls. Sound plays through the car; video stays on the phone.",
+        "The app can now be installed on phones as well as TVs, and audio keeps playing with the screen off."
+      ]
+    },
     {
       "version": "1.6.1",
       "date": "2026-12-13",
